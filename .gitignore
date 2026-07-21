@@ -1,0 +1,20 @@
+.env
+# Binaries
+bin/
+*.exe
+*.out
+
+# Build artifacts
+dist/
+
+# IDE
+.vscode/
+
+# Go
+coverage.out
+
+# Environment variables
+.env
+
+# Logs
+*.log

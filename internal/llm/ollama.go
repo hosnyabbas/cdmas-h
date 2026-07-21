@@ -1,0 +1,75 @@
+package llm
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+)
+
+type OllamaClient struct {
+	URL   string
+	Model string
+}
+
+type ollamaRequest struct {
+	Model  string `json:"model"`
+	Prompt string `json:"prompt"`
+	Stream bool   `json:"stream"`
+}
+
+type ollamaResponse struct {
+	Response string `json:"response"`
+}
+
+func NewOllamaClient() *OllamaClient {
+	return &OllamaClient{
+		URL:   "http://localhost:11434/api/generate",
+		Model: "qwen2.5:3b",
+	}
+}
+
+func (c *OllamaClient) Generate(prompt string) (string, error) {
+
+	reqBody := ollamaRequest{
+		Model:  c.Model,
+		Prompt: prompt,
+		Stream: false,
+	}
+
+	jsonBody, err := json.Marshal(reqBody)
+	if err != nil {
+		return "", err
+	}
+
+	resp, err := http.Post(
+		c.URL,
+		"application/json",
+		bytes.NewBuffer(jsonBody),
+	)
+
+	if err != nil {
+		return "", err
+	}
+
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return "", err
+	}
+
+	var result ollamaResponse
+
+	err = json.Unmarshal(body, &result)
+	if err != nil {
+		return "", err
+	}
+
+	if result.Response == "" {
+		return "", fmt.Errorf("empty response")
+	}
+
+	return result.Response, nil
+}
