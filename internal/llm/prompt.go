@@ -46,4 +46,15 @@ Rules:
    medium
    high
    critical
+10. coordinator_domain must be listed in the required_domains
+11. Available domains:
+- FireManagement
+- MedicalManagement
+- PoliceManagement
+- TrafficManagement
+- EvacuationManagement
+- ResourceManagement
+- CommunicationManagement
+
+Select one or more domains ONLY from this list.
 `

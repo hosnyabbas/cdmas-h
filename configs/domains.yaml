@@ -1,0 +1,21 @@
+domains:
+  - id: FireManagement
+    description: Fire detection and suppression
+
+  - id: MedicalManagement
+    description: Emergency medical services
+
+  - id: PoliceManagement
+    description: Public safety and law enforcement
+
+  - id: TrafficManagement
+    description: Traffic monitoring and routing
+
+  - id: EvacuationManagement
+    description: Civilian evacuation planning
+
+  - id: ResourceManagement
+    description: Resource allocation and logistics
+
+  - id: CommunicationManagement
+    description: Inter-domain communication
