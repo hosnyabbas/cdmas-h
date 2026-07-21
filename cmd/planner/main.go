@@ -14,16 +14,48 @@ import (
 
 func main() {
 
-	// Load available domains
-	cfg, err := config.LoadDomains("configs/domains.yaml")
+	// Load domains
+	domainCfg, err := config.LoadDomains("configs/domains.yaml")
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	// Create registry
-	registry := config.NewDomainRegistry(cfg)
-	fmt.Println("Available domains:", registry.IDs())
+	domainRegistry := config.NewDomainRegistry(domainCfg)
 
+	fmt.Println("Available domains:", domainRegistry.IDs())
+
+	// Load agents
+	agentCfg, err := config.LoadAgents("configs/agents.yaml")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	agentRegistry := config.NewAgentRegistry(agentCfg)
+	err = validator.ValidateAgents(
+		agentCfg.Agents,
+		domainRegistry,
+	)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println("✓ Agent registry validated")
+
+	//fmt.Println("Loaded agents:", len(agentRegistry.All()))
+
+	//fmt.Println("Loaded agents:", len(agentCfg.Agents))
+	agents := agentRegistry.FindByDomain("EvacuationManagement")
+	fmt.Println("\nEvacuation agents:")
+	for _, a := range agents {
+		fmt.Println(
+			" -",
+			a.ID,
+			a.Name,
+			a.Role,
+		)
+	}
+	/////////////////////////////
 	client := llm.NewOllamaClient()
 	timer := metrics.NewTimer()
 	answer, err := client.Generate(llm.MissionPrompt)
@@ -37,7 +69,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	err = validator.ValidateProposal(proposal, registry)
+	err = validator.ValidateProposal(proposal, domainRegistry)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -55,6 +87,10 @@ func main() {
 	}
 	fmt.Printf("LLM Response Time: %v\n", timer.Elapsed())
 
-	hier := hierarchy.GenerateHierarchy(proposal)
+	hier := hierarchy.GenerateHierarchy(
+		proposal,
+		agentRegistry,
+	)
+
 	hierarchy.Print(hier)
 }

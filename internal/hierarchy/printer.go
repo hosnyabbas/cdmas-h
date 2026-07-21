@@ -2,25 +2,30 @@ package hierarchy
 
 import "fmt"
 
-// Print displays the generated hierarchy.
-func Print(h *Hierarchy) {
+func Print(h Hierarchy) {
 
 	fmt.Println("\n========== GENERATED HIERARCHY ==========")
 
-	fmt.Printf("Mission: %s\n", h.Mission)
+	fmt.Println("Mission:", h.Mission)
 
-	for _, d := range h.Domains {
+	for _, node := range h.Nodes {
 
-		fmt.Printf("\nDomain: %s\n", d.Name)
+		fmt.Println("\nDomain:", node.Domain)
 
-		if d.Coordinator != "" {
-			fmt.Printf("Coordinator: %s\n", d.Coordinator)
+		if node.Coordinator {
+			fmt.Println("Coordinator Domain")
 		}
 
-		fmt.Println("Roles:")
+		fmt.Println("Agents:")
 
-		for _, r := range d.Roles {
-			fmt.Printf("  - %s\n", r.Name)
+		for _, agent := range node.Agents {
+
+			fmt.Printf(
+				"  - %s | %s | Role: %s\n",
+				agent.ID,
+				agent.Name,
+				agent.Role,
+			)
 		}
 	}
 }

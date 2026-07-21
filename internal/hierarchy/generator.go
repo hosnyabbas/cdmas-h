@@ -1,44 +1,45 @@
 package hierarchy
 
-import "github.com/hosny/CDHMAS/internal/llm"
+import (
+	"github.com/hosny/CDHMAS/internal/config"
+	"github.com/hosny/CDHMAS/internal/llm"
+)
 
-func GenerateHierarchy(proposal llm.OrganizationProposal) *Hierarchy {
+func GenerateHierarchy(
+	proposal llm.OrganizationProposal,
+	agentRegistry *config.AgentRegistry,
+) Hierarchy {
 
-	h := &Hierarchy{
+	h := Hierarchy{
 		Mission: proposal.Mission,
 	}
 
-	for _, domainName := range proposal.RequiredDomains {
+	for _, domain := range proposal.RequiredDomains {
 
-		domain := Domain{
-			Name: domainName,
+		node := Node{
+			Domain: domain,
 		}
 
-		if domainName == proposal.CoordinatorDomain {
-			domain.Coordinator = "Coordinator"
+		// Get agents belonging to this domain
+		agents := agentRegistry.FindByDomain(domain)
+
+		for _, agent := range agents {
+
+			node.Agents = append(
+				node.Agents,
+				agent,
+			)
 		}
 
-		h.Domains = append(h.Domains, domain)
-	}
-
-	// Assign roles.
-	for _, r := range proposal.RequiredRoles {
-
-		for i := range h.Domains {
-
-			if h.Domains[i].Name == r.Domain {
-
-				role := Role{
-					Name:   r.RoleName,
-					Domain: r.Domain,
-				}
-
-				h.Domains[i].Roles = append(
-					h.Domains[i].Roles,
-					role,
-				)
-			}
+		// Mark coordinator domain
+		if domain == proposal.CoordinatorDomain {
+			node.Coordinator = true
 		}
+
+		h.Nodes = append(
+			h.Nodes,
+			node,
+		)
 	}
 
 	return h

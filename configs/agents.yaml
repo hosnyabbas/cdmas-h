@@ -1,0 +1,41 @@
+agents:
+
+# Fire Management
+- id: FM001
+  name: Fire Detection Agent
+  domain: FireManagement
+  role: WildfireDetectionAgent
+  capabilities:
+    - DetectFire
+    - SmokeAnalysis
+
+- id: FM002
+  name: Fire Suppression Agent
+  domain: FireManagement
+  role: FireSuppressionAgent
+  capabilities:
+    - ExtinguishFire
+
+# Evacuation
+- id: EV001
+  name: Evacuation Coordinator
+  domain: EvacuationManagement
+  role: EvacuationCoordinator
+  capabilities:
+    - PlanEvacuation
+    - AssignShelters
+
+- id: EV002
+  name: Route Planner
+  domain: EvacuationManagement
+  role: RoutePlannerAgent
+  capabilities:
+    - FindSafeRoutes
+
+# Communication
+- id: CM001
+  name: Communication Agent
+  domain: CommunicationManagement
+  role: CommunicationAgent
+  capabilities:
+    - BroadcastAlerts
