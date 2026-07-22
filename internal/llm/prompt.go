@@ -29,6 +29,25 @@ Use EXACTLY the following schema:
   "estimated_agents": integer
 }
 
+Role Constraints:
+
+- Use ONLY roles from the provided Available Roles list.
+- Do not create new role names.
+- Role names must match exactly.
+- Every required role must belong to one of the required domains.
+
+Valid:
+{
+ "role_name":"WildfireDetectionAgent",
+ "domain":"FireManagement"
+}
+
+Invalid:
+{
+ "role_name":"WildfireDetector",
+ "domain":"FireManagement"
+}
+
 Rules:
 
 1. Return ONLY JSON.

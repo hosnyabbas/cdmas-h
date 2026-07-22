@@ -115,3 +115,9 @@ func (r *AgentRegistry) Roles() []string {
 
 	return roles
 }
+
+// RoleExists returns true if at least one agent implements the role.
+func (r *AgentRegistry) RoleExists(role string) bool {
+
+	return len(r.FindByRole(role)) > 0
+}

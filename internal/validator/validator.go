@@ -10,7 +10,8 @@ import (
 
 func ValidateProposal(
 	p llm.OrganizationProposal,
-	registry *config.DomainRegistry,
+	domainRegistry *config.DomainRegistry,
+	agentRegistry *config.AgentRegistry,
 ) error {
 
 	errs := &ValidationError{}
@@ -63,13 +64,17 @@ func ValidateProposal(
 		}
 	}
 
-	if !registry.Exists(p.CoordinatorDomain) {
+	coordinator := strings.TrimSpace(p.CoordinatorDomain)
+
+	if !domainRegistry.Exists(coordinator) {
 		return fmt.Errorf(
 			"unknown coordinator domain: %s",
-			p.CoordinatorDomain)
+			coordinator,
+		)
 	}
+
 	for _, domain := range p.RequiredDomains {
-		if !registry.Exists(domain) {
+		if !domainRegistry.Exists(domain) {
 			errs.Add(fmt.Sprintf(
 				"unknown required domain: %s",
 				domain,
@@ -78,17 +83,22 @@ func ValidateProposal(
 	}
 
 	for _, role := range p.RequiredRoles {
-		if !registry.Exists(role.Domain) {
+
+		if !agentRegistry.RoleExists(role.RoleName) {
 			errs.Add(fmt.Sprintf(
-				"role %s references unregistered domain %s",
+				"unknown role: %s",
 				role.RoleName,
-				role.Domain,
 			))
 		}
 	}
 
+	fmt.Printf(
+		"DEBUG CoordinatorDomain=[%s]\n",
+		p.CoordinatorDomain,
+	)
+
 	// Coordinator domain must be one of the required domains.
-	if !domainMap[p.CoordinatorDomain] {
+	if !domainMap[coordinator] {
 		errs.Add(fmt.Sprintf(
 			"coordinator domain '%s' is not included in required_domains",
 			p.CoordinatorDomain,

@@ -26,6 +26,12 @@ func main() {
 
 	domainRegistry := config.NewDomainRegistry(domainCfg)
 
+	// fmt.Println("DEBUG Evacuation exists:",
+	// 	domainRegistry.Exists("EvacuationManagement"))
+
+	// fmt.Println("DEBUG Domain IDs:",
+	// 	domainRegistry.IDs())
+
 	fmt.Println("Available domains:", domainRegistry.IDs())
 
 	agentCfg, err := config.LoadAgents("configs/agents.yaml")
@@ -62,8 +68,8 @@ func main() {
 		log.Fatal(err)
 	}
 
-	fmt.Println("\n===== RAW ORGANIZATION RESPONSE =====")
-	fmt.Println(organizationAnswer)
+	// fmt.Println("\n===== RAW ORGANIZATION RESPONSE =====")
+	// fmt.Println(organizationAnswer)
 
 	var proposal llm.OrganizationProposal
 
@@ -78,6 +84,7 @@ func main() {
 	err = validator.ValidateProposal(
 		proposal,
 		domainRegistry,
+		agentRegistry,
 	)
 	if err != nil {
 		log.Fatal(err)
@@ -115,8 +122,17 @@ func main() {
 		agentRegistry,
 	)
 
-	hierarchy.Print(hier)
+	err = validator.ValidateHierarchy(
+		hier,
+		domainRegistry,
+		agentRegistry,
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
 
+	fmt.Println("✓ Initial hierarchy validated")
+	hierarchy.Print(hier)
 	//------------------------------------------------------------
 	// STEP 3: Dynamic Reorganization
 	//------------------------------------------------------------
@@ -126,8 +142,8 @@ func main() {
 		agentRegistry.Roles(),
 	)
 
-	fmt.Println("\n===== GENERATED PROMPT =====")
-	fmt.Println(prompt)
+	// fmt.Println("\n===== GENERATED PROMPT =====")
+	// fmt.Println(prompt)
 
 	reorganizationAnswer, err := client.Generate(prompt)
 
@@ -154,12 +170,13 @@ func main() {
 
 	err = validator.ValidateOrganizationPolicy(
 		intent,
+		agentRegistry,
 	)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	fmt.Println("✓ Reorganization proposal validated")
+	// fmt.Println("✓ Reorganization proposal validated")
 	fmt.Println("✓ Organizational policies validated")
 
 	fmt.Println("\n===== REORGANIZATION INTENT =====")
@@ -177,9 +194,28 @@ func main() {
 	fmt.Println("Coordinator:", intent.Coordinator)
 
 	//------------------------------------------------------------
-	// STEP 4 (Next)
+	// STEP 4: Apply Reorganization
 	//------------------------------------------------------------
-	// hierarchy.ApplyReorganization(hier, reorg, agentRegistry)
+
+	hierarchy.ApplyReorganization(
+		&hier,
+		intent,
+		agentRegistry,
+	)
+	err = validator.ValidateHierarchy(
+		hier,
+		domainRegistry,
+		agentRegistry,
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println("✓ Updated hierarchy validated")
+	fmt.Println("\n========== UPDATED HIERARCHY ==========")
+
+	hierarchy.Print(hier)
+
 }
 
 func buildReorganizationPrompt(
@@ -190,14 +226,14 @@ func buildReorganizationPrompt(
 	var sb strings.Builder
 
 	sb.WriteString(`
-You are an organizational planner for a Cross-Domain Hierarchical Multi-Agent System.
+	You are an organizational planner for a Cross-Domain Hierarchical Multi-Agent System.
 
-Return ONLY valid JSON.
+	Return ONLY valid JSON.
 
-Use ONLY the following domain names.
+	Use ONLY the following domain names.
 
-Available domains:
-`)
+	Available domains:
+	`)
 
 	for _, d := range availableDomains {
 		sb.WriteString("- ")
@@ -220,12 +256,62 @@ Available domains:
 
 Situation:
 
-Fire intensity increased.
-Several civilians are injured.
-Medical support is required.
+The wildfire has been completely extinguished.
+No additional fire suppression is required.
+Evacuation is still in progress.
 
-When activating a new domain, specify the required operational roles needed from that domain.
-Do not leave required_roles empty when additional capabilities are required.
+Activation Constraints:
+
+- Every activated domain MUST have at least one role in required_roles.
+- The role domain must match the activated domain.
+- Never return an activated domain without roles.
+
+Invalid example:
+
+{
+ "activate_domains":["MedicalManagement"],
+ "required_roles":[]
+}
+
+Valid example:
+
+{
+ "activate_domains":["MedicalManagement"],
+ "required_roles":[
+   {
+    "role_name":"AmbulanceCoordinator",
+    "domain":"MedicalManagement"
+   },
+   {
+    "role_name":"FirstAider",
+    "domain":"MedicalManagement"
+   }
+ ]
+}
+
+Deactivation Constraints:
+
+- If a domain is no longer required for the current situation, include it in "deactivate_domains".
+- Do not keep inactive domains unnecessarily.
+- If no new roles are required, leave "required_roles" empty.
+
+Situation:
+The wildfire has been extinguished.
+No additional fire suppression is required.
+Evacuation continues.
+
+Valid response:
+
+{
+  "reason":"Wildfire extinguished.",
+  "priority":"medium",
+  "activate_domains":[],
+  "deactivate_domains":[
+    "FireManagement"
+  ],
+  "required_roles":[],
+  "coordinator":"EvacuationManagement"
+}
 
 JSON Schema:
 
@@ -234,7 +320,12 @@ JSON Schema:
   "priority":"low|medium|high|critical",
   "activate_domains":[],
   "deactivate_domains":[],
-  "required_roles":[],
+ "required_roles":[
+  {
+    "role_name":"",
+    "domain":""
+  }
+],
   "coordinator":"DomainName"
 }
 
@@ -247,6 +338,11 @@ Rules:
 - MedicalManagement cannot coordinate evacuation missions.
 - FireManagement cannot coordinate evacuation missions.
 - Do not return an empty coordinator.
+
+Activation Constraints:
+- Every activated domain MUST have at least one corresponding role in required_roles.
+- The role's domain MUST match one of the activated domains.
+- Never leave required_roles empty when activate_domains is not empty.
 `)
 
 	return sb.String()
