@@ -26,12 +26,6 @@ func main() {
 
 	domainRegistry := config.NewDomainRegistry(domainCfg)
 
-	// fmt.Println("DEBUG Evacuation exists:",
-	// 	domainRegistry.Exists("EvacuationManagement"))
-
-	// fmt.Println("DEBUG Domain IDs:",
-	// 	domainRegistry.IDs())
-
 	fmt.Println("Available domains:", domainRegistry.IDs())
 
 	agentCfg, err := config.LoadAgents("configs/agents.yaml")
@@ -117,11 +111,16 @@ func main() {
 	// STEP 2: Build Initial Hierarchy
 	//------------------------------------------------------------
 
+	//------------------------------------------------------------
+	// STEP 2: Build Initial Hierarchy
+	//------------------------------------------------------------
+
 	hier := hierarchy.GenerateHierarchy(
 		proposal,
 		agentRegistry,
 	)
 
+	// Validate hierarchy structure
 	err = validator.ValidateHierarchy(
 		hier,
 		domainRegistry,
@@ -132,6 +131,18 @@ func main() {
 	}
 
 	fmt.Println("✓ Initial hierarchy validated")
+
+	// Validate hierarchy satisfies organizational proposal
+	err = validator.ValidateOrganizationConsistency(
+		hier,
+		proposal,
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println("✓ Organization consistency validated")
+
 	hierarchy.Print(hier)
 	//------------------------------------------------------------
 	// STEP 3: Dynamic Reorganization
@@ -176,21 +187,16 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// fmt.Println("✓ Reorganization proposal validated")
+	fmt.Println("✓ Reorganization proposal validated")
 	fmt.Println("✓ Organizational policies validated")
 
 	fmt.Println("\n===== REORGANIZATION INTENT =====")
 
 	fmt.Println("Reason:", intent.Reason)
-
 	fmt.Println("Priority:", intent.Priority)
-
 	fmt.Println("Activate Domains:", intent.ActivateDomains)
-
 	fmt.Println("Deactivate Domains:", intent.DeactivateDomains)
-
 	fmt.Println("Required Roles:", intent.RequiredRoles)
-
 	fmt.Println("Coordinator:", intent.Coordinator)
 
 	//------------------------------------------------------------
@@ -202,6 +208,8 @@ func main() {
 		intent,
 		agentRegistry,
 	)
+
+	// Validate updated hierarchy
 	err = validator.ValidateHierarchy(
 		hier,
 		domainRegistry,
@@ -212,6 +220,18 @@ func main() {
 	}
 
 	fmt.Println("✓ Updated hierarchy validated")
+
+	// Validate organization consistency
+	err = validator.ValidateReorganizationConsistency(
+		hier,
+		intent,
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println("✓ Reorganization consistency validated")
+
 	fmt.Println("\n========== UPDATED HIERARCHY ==========")
 
 	hierarchy.Print(hier)
