@@ -1,0 +1,81 @@
+package llm
+
+import (
+	"strings"
+
+	"github.com/hosny/CDHMAS/internal/config"
+	"github.com/hosny/CDHMAS/internal/hierarchy"
+)
+
+func BuildReorganizationPrompt(
+	h *hierarchy.Hierarchy,
+	domains *config.DomainRegistry,
+	agents *config.AgentRegistry,
+) string {
+
+	var sb strings.Builder
+
+	sb.WriteString(`
+You are an organizational planner for a Cross-Domain Hierarchical Multi-Agent System.
+
+Analyze the situation and return ONLY valid JSON.
+
+Do NOT invent domain names.
+Do NOT invent role names.
+Use ONLY the available domains and roles listed below.
+
+JSON Schema:
+
+{
+  "reason":"",
+  "priority":"low|medium|high|critical",
+  "activate_domains":[],
+  "deactivate_domains":[],
+  "required_roles":[],
+  "coordinator":""
+}
+
+`)
+
+	sb.WriteString("Current Mission:\n")
+	sb.WriteString(h.Mission)
+	sb.WriteString("\n\n")
+
+	sb.WriteString("Current Coordinator:\n")
+	sb.WriteString(h.Coordinator)
+	sb.WriteString("\n\n")
+
+	sb.WriteString("Active Domains:\n")
+
+	for _, d := range h.Domains {
+		sb.WriteString("- ")
+		sb.WriteString(d.Name)
+		sb.WriteString("\n")
+	}
+
+	sb.WriteString("\nAvailable Domains:\n")
+
+	for _, id := range domains.IDs() {
+		sb.WriteString("- ")
+		sb.WriteString(id)
+		sb.WriteString("\n")
+	}
+
+	sb.WriteString("\nAvailable Roles:\n")
+
+	for _, a := range agents.All() {
+		sb.WriteString("- ")
+		sb.WriteString(a.Role)
+		sb.WriteString("\n")
+	}
+
+	sb.WriteString(`
+Situation:
+
+Fire intensity increased.
+Several civilians are injured.
+Medical support is required.
+`)
+
+	return sb.String()
+}

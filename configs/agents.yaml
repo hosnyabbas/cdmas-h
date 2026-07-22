@@ -39,3 +39,19 @@ agents:
   role: CommunicationAgent
   capabilities:
     - BroadcastAlerts
+
+- id: MD001
+  name: Emergency Medical Agent
+  domain: MedicalManagement
+  role: FirstAider
+  capabilities:
+    - medical_assessment
+    - patient_support
+
+- id: MD002
+  name: Medical Transport Agent
+  domain: MedicalManagement
+  role: AmbulanceCoordinator
+  capabilities:
+    - ambulance_dispatch
+    - patient_transport

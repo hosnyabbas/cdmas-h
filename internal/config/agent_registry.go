@@ -102,3 +102,16 @@ func (r *AgentRegistry) FindByCapability(capability string) []Agent {
 
 	return result
 }
+func (r *AgentRegistry) Roles() []string {
+
+	roles := make([]string, 0)
+
+	for _, agent := range r.agents {
+		roles = append(
+			roles,
+			agent.Role,
+		)
+	}
+
+	return roles
+}
