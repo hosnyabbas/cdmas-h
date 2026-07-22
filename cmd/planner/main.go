@@ -10,6 +10,7 @@ import (
 	"github.com/hosny/CDHMAS/internal/hierarchy"
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/metrics"
+	"github.com/hosny/CDHMAS/internal/policy"
 	"github.com/hosny/CDHMAS/internal/validator"
 )
 
@@ -27,6 +28,14 @@ func main() {
 	domainRegistry := config.NewDomainRegistry(domainCfg)
 
 	fmt.Println("Available domains:", domainRegistry.IDs())
+
+	policies, err := policy.Load("configs/policies.yaml")
+	if err != nil {
+		log.Fatal(err)
+	}
+	policyEngine := policy.NewEngine(policies)
+	_ = policyEngine
+	_ = policies // temporary until we start using them
 
 	agentCfg, err := config.LoadAgents("configs/agents.yaml")
 	if err != nil {
@@ -173,16 +182,47 @@ func main() {
 		log.Fatal(err)
 	}
 
-	err = validator.ValidateOrganizationPolicy(
+	err = policyEngine.ValidateOrganization(
 		intent,
-		agentRegistry,
 	)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+	err = policyEngine.ValidateCoordinator(
+		intent,
+		proposal.Mission,
+	)
+
 	if err != nil {
 		log.Fatal(err)
 	}
 
+	fmt.Println("✓ Coordinator policy validated")
+
+	err = policyEngine.ValidateActivation(
+		intent,
+	)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println("✓ Activation policy validated")
+
+	err = policyEngine.ValidateDeactivation(
+		intent,
+	)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println("✓ Deactivation policy validated")
+
+	fmt.Println("✓ Organization governance validated")
+
 	fmt.Println("✓ Reorganization proposal validated")
-	fmt.Println("✓ Organizational policies validated")
 
 	fmt.Println("\n===== REORGANIZATION INTENT =====")
 
@@ -201,6 +241,7 @@ func main() {
 		&hier,
 		intent,
 		agentRegistry,
+		policies,
 	)
 
 	// Validate updated hierarchy

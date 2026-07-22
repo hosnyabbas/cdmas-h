@@ -6,9 +6,13 @@ import (
 	"github.com/hosny/CDHMAS/internal/config"
 	"github.com/hosny/CDHMAS/internal/hierarchy"
 	"github.com/hosny/CDHMAS/internal/llm"
+	"github.com/hosny/CDHMAS/internal/policy"
 	"github.com/hosny/CDHMAS/internal/validator"
 )
 
+func testPolicies() *policy.Policies {
+	return &policy.Policies{}
+}
 func TestCDHMASEndToEndReorganization(t *testing.T) {
 
 	//--------------------------------------------------
@@ -192,6 +196,7 @@ func TestCDHMASEndToEndReorganization(t *testing.T) {
 		&h,
 		intent,
 		agentRegistry,
+		testPolicies(),
 	)
 
 	//--------------------------------------------------

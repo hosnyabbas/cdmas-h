@@ -3,18 +3,22 @@ package hierarchy
 import (
 	"github.com/hosny/CDHMAS/internal/config"
 	"github.com/hosny/CDHMAS/internal/llm"
+	"github.com/hosny/CDHMAS/internal/policy"
 )
 
 func ApplyReorganization(
 	h *Hierarchy,
 	intent llm.ReorganizationIntent,
 	agentRegistry *config.AgentRegistry,
+	policies *policy.Policies,
 ) {
 
 	// Remove deactivated domains
 	for _, domain := range intent.DeactivateDomains {
 
-		if domain == intent.Coordinator {
+		if policies.Coordinator.CannotBeDeactivated &&
+			domain == intent.Coordinator {
+
 			continue
 		}
 

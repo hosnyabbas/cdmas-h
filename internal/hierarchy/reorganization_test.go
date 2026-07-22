@@ -5,8 +5,13 @@ import (
 
 	"github.com/hosny/CDHMAS/internal/config"
 	"github.com/hosny/CDHMAS/internal/llm"
+	"github.com/hosny/CDHMAS/internal/policy"
 )
 
+func testPolicies() *policy.Policies {
+
+	return &policy.Policies{}
+}
 func TestApplyReorganization_ActivateDomain(t *testing.T) {
 
 	// Initial hierarchy
@@ -43,6 +48,7 @@ func TestApplyReorganization_ActivateDomain(t *testing.T) {
 		&h,
 		intent,
 		registry,
+		testPolicies(),
 	)
 
 	found := false
@@ -89,6 +95,7 @@ func TestApplyReorganization_DeactivateDomain(t *testing.T) {
 		&h,
 		intent,
 		registry,
+		testPolicies(),
 	)
 
 	for _, node := range h.Nodes {
@@ -165,6 +172,7 @@ func TestApplyReorganization_ActivateDomainWithAgents(t *testing.T) {
 		&h,
 		intent,
 		registry,
+		testPolicies(),
 	)
 
 	var medicalNode *Node

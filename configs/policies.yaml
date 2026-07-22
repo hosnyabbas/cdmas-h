@@ -1,0 +1,36 @@
+coordinator:
+
+  protected: true
+
+  cannot_be_deactivated: true
+
+  mission_rules:
+
+    evacuation:
+
+      allowed:
+        - EvacuationManagement
+
+      forbidden:
+        - FireManagement
+        - MedicalManagement
+
+activation:
+
+  require_roles: true
+
+  require_domain: true
+
+deactivation:
+
+  allow_empty_hierarchy: false
+
+organization:
+
+  require_reason: true
+
+  require_priority: true
+
+  require_coordinator: true
+
+  require_domains: true
