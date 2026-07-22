@@ -92,11 +92,6 @@ func ValidateProposal(
 		}
 	}
 
-	fmt.Printf(
-		"DEBUG CoordinatorDomain=[%s]\n",
-		p.CoordinatorDomain,
-	)
-
 	// Coordinator domain must be one of the required domains.
 	if !domainMap[coordinator] {
 		errs.Add(fmt.Sprintf(

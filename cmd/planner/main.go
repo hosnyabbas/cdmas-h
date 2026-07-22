@@ -62,9 +62,6 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// fmt.Println("\n===== RAW ORGANIZATION RESPONSE =====")
-	// fmt.Println(organizationAnswer)
-
 	var proposal llm.OrganizationProposal
 
 	err = json.Unmarshal(
@@ -152,9 +149,6 @@ func main() {
 		domainRegistry.IDs(),
 		agentRegistry.Roles(),
 	)
-
-	// fmt.Println("\n===== GENERATED PROMPT =====")
-	// fmt.Println(prompt)
 
 	reorganizationAnswer, err := client.Generate(prompt)
 
