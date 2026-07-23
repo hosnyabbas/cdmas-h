@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/hosny/CDHMAS/internal/config"
+	"github.com/hosny/CDHMAS/internal/events"
 	"github.com/hosny/CDHMAS/internal/hierarchy"
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/policy"
@@ -191,12 +192,13 @@ func TestCDHMASEndToEndReorganization(t *testing.T) {
 	//--------------------------------------------------
 	// 6. Apply dynamic reorganization
 	//--------------------------------------------------
-
+	bus := events.NewBus()
 	hierarchy.ApplyReorganization(
 		&h,
 		intent,
 		agentRegistry,
 		testPolicies(),
+		bus,
 	)
 
 	//--------------------------------------------------

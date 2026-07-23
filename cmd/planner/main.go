@@ -7,15 +7,40 @@ import (
 	"strings"
 
 	"github.com/hosny/CDHMAS/internal/config"
+	"github.com/hosny/CDHMAS/internal/events"
+	"github.com/hosny/CDHMAS/internal/events/client"
 	"github.com/hosny/CDHMAS/internal/hierarchy"
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/metrics"
+	"github.com/hosny/CDHMAS/internal/mission"
 	"github.com/hosny/CDHMAS/internal/policy"
+	"github.com/hosny/CDHMAS/internal/runtime"
 	"github.com/hosny/CDHMAS/internal/validator"
 )
 
 func main() {
 
+	appRuntime := runtime.New()
+
+	eventBus := appRuntime.EventBus
+	missionManager := mission.NewManager()
+	visualizerPublisher := client.NewHTTPPublisher(
+		"http://localhost:8080/publish",
+	)
+
+	// Subscribe to planner events
+	eventChannel := eventBus.Subscribe()
+
+	// Forward planner events to the visualizer
+	go func() {
+		for event := range eventChannel {
+
+			err := visualizerPublisher.Publish(event)
+			if err != nil {
+				fmt.Println("Visualizer publish error:", err)
+			}
+		}
+	}()
 	//------------------------------------------------------------
 	// Load configuration
 	//------------------------------------------------------------
@@ -66,6 +91,8 @@ func main() {
 
 	timer := metrics.NewTimer()
 
+	fmt.Println("Waiting LLM Proposal.....")
+
 	organizationAnswer, err := client.Generate(llm.MissionPrompt)
 	if err != nil {
 		log.Fatal(err)
@@ -91,6 +118,26 @@ func main() {
 	}
 
 	fmt.Println("✓ Organization proposal validated")
+
+	currentMission := missionManager.CreateMission(
+		proposal.Mission,
+		proposal.Priority,
+	)
+
+	fmt.Println(
+		"Mission ID:",
+		currentMission.ID,
+	)
+	eventBus.Publish(
+		events.Event{
+
+			Type: events.MissionCreated,
+
+			MissionID: currentMission.ID,
+
+			Payload: currentMission,
+		},
+	)
 
 	fmt.Println("Mission:", proposal.Mission)
 	fmt.Println("Priority:", proposal.Priority)
@@ -161,8 +208,8 @@ func main() {
 
 	reorganizationAnswer, err := client.Generate(prompt)
 
-	fmt.Println("\n===== RAW REORGANIZATION RESPONSE =====")
-	fmt.Println(reorganizationAnswer)
+	// fmt.Println("\n===== RAW REORGANIZATION RESPONSE =====")
+	// fmt.Println(reorganizationAnswer)
 
 	var intent llm.ReorganizationIntent
 
@@ -242,6 +289,7 @@ func main() {
 		intent,
 		agentRegistry,
 		policies,
+		eventBus,
 	)
 
 	// Validate updated hierarchy

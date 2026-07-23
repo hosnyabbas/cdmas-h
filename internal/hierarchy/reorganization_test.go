@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/hosny/CDHMAS/internal/config"
+	"github.com/hosny/CDHMAS/internal/events"
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/policy"
 )
@@ -30,7 +31,7 @@ func TestApplyReorganization_ActivateDomain(t *testing.T) {
 
 	// Agent registry
 	registry := &config.AgentRegistry{}
-
+	bus := events.NewBus()
 	intent := llm.ReorganizationIntent{
 		ActivateDomains: []string{
 			"MedicalManagement",
@@ -49,6 +50,7 @@ func TestApplyReorganization_ActivateDomain(t *testing.T) {
 		intent,
 		registry,
 		testPolicies(),
+		bus,
 	)
 
 	found := false
@@ -83,7 +85,7 @@ func TestApplyReorganization_DeactivateDomain(t *testing.T) {
 	}
 
 	registry := &config.AgentRegistry{}
-
+	bus := events.NewBus()
 	intent := llm.ReorganizationIntent{
 		DeactivateDomains: []string{
 			"FireManagement",
@@ -96,6 +98,7 @@ func TestApplyReorganization_DeactivateDomain(t *testing.T) {
 		intent,
 		registry,
 		testPolicies(),
+		bus,
 	)
 
 	for _, node := range h.Nodes {
@@ -145,7 +148,7 @@ func TestApplyReorganization_ActivateDomainWithAgents(t *testing.T) {
 			},
 		},
 	)
-
+	bus := events.NewBus()
 	intent := llm.ReorganizationIntent{
 
 		ActivateDomains: []string{
@@ -173,6 +176,7 @@ func TestApplyReorganization_ActivateDomainWithAgents(t *testing.T) {
 		intent,
 		registry,
 		testPolicies(),
+		bus,
 	)
 
 	var medicalNode *Node

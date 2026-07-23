@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>CDHMAS Visualizer</title>
+
+<style>
+
+body {
+    font-family: Arial;
+}
+
+#events {
+    border: 1px solid #ccc;
+    padding: 10px;
+}
+
+.event {
+    margin: 5px;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<h1>
+CDHMAS Dynamic Hierarchy Visualizer
+</h1>
+
+
+<div id="events">
+Waiting for events...
+</div>
+
+
+<script>
+
+const output =
+document.getElementById("events");
+
+
+const socket =
+new WebSocket(
+"ws://localhost:8080/events"
+);
+
+
+socket.onopen = () => {
+
+    output.innerHTML =
+    "Connected to CDHMAS";
+
+};
+
+
+socket.onmessage = (message)=>{
+
+    const event =
+    JSON.parse(message.data);
+
+
+    const div =
+    document.createElement("div");
+
+
+    div.className="event";
+
+
+    div.innerHTML =
+    "<b>"
+    + event.Type +
+    "</b>";
+
+
+    output.appendChild(div);
+
+};
+
+
+socket.onerror = () => {
+
+    output.innerHTML =
+    "Connection error";
+
+};
+
+</script>
+
+
+</body>
+
+</html>

@@ -1,7 +1,12 @@
 package hierarchy
 
 import (
+	"time"
+
+	"github.com/google/uuid"
+
 	"github.com/hosny/CDHMAS/internal/config"
+	"github.com/hosny/CDHMAS/internal/events"
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/policy"
 )
@@ -11,7 +16,15 @@ func ApplyReorganization(
 	intent llm.ReorganizationIntent,
 	agentRegistry *config.AgentRegistry,
 	policies *policy.Policies,
-) {
+	bus *events.Bus,
+) error {
+	bus.Publish(events.Event{
+		ID:      uuid.New().String(),
+		Time:    time.Now(),
+		Type:    events.ReorganizationStarted,
+		Source:  "HierarchyEngine",
+		Payload: intent,
+	})
 
 	// Remove deactivated domains
 	for _, domain := range intent.DeactivateDomains {
@@ -25,6 +38,7 @@ func ApplyReorganization(
 		removeDomain(
 			h,
 			domain,
+			bus,
 		)
 	}
 
@@ -82,11 +96,22 @@ func ApplyReorganization(
 			h.Nodes[i].Coordinator = true
 		}
 	}
+
+	bus.Publish(events.Event{
+		ID:      uuid.New().String(),
+		Time:    time.Now(),
+		Type:    events.ReorganizationCompleted,
+		Source:  "HierarchyEngine",
+		Payload: intent,
+	})
+
+	return nil
 }
 
 func removeDomain(
 	h *Hierarchy,
 	domain string,
+	bus *events.Bus,
 ) {
 
 	nodes := make([]Node, 0)
@@ -99,4 +124,20 @@ func removeDomain(
 	}
 
 	h.Nodes = nodes
+
+	bus.Publish(events.Event{
+
+		ID: uuid.New().String(),
+
+		Time: time.Now(),
+
+		Type: events.DomainDeactivated,
+
+		Source: "HierarchyEngine",
+
+		Payload: events.DomainPayload{
+			Domain: domain,
+		},
+	})
+
 }
