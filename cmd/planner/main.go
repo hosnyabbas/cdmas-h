@@ -5,9 +5,13 @@ import (
 	"fmt"
 	"log"
 	"strings"
+	"time"
+
+	"github.com/google/uuid"
 
 	"github.com/hosny/CDHMAS/internal/config"
 	"github.com/hosny/CDHMAS/internal/events"
+
 	"github.com/hosny/CDHMAS/internal/events/client"
 	"github.com/hosny/CDHMAS/internal/gateway"
 	"github.com/hosny/CDHMAS/internal/hierarchy"
@@ -185,6 +189,22 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+
+	eventBus.Publish(events.Event{
+
+		ID: uuid.NewString(),
+
+		Time: time.Now(),
+
+		MissionID: currentMission.ID,
+
+		Type: events.HierarchyCreated,
+
+		Source: "Planner",
+
+		Payload: hier,
+	})
+	fmt.Println("DEBUG: HierarchyCreated published")
 
 	fmt.Println("✓ Initial hierarchy validated")
 

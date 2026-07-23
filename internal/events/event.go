@@ -5,13 +5,10 @@ import "time"
 type EventType string
 
 const (
-	// Mission
 	MissionReceived EventType = "MissionReceived"
 
-	// Planning
 	OrganizationGenerated EventType = "OrganizationGenerated"
 
-	// Hierarchy
 	HierarchyCreated EventType = "HierarchyCreated"
 
 	DomainActivated EventType = "DomainActivated"
@@ -24,17 +21,13 @@ const (
 
 	AgentRemoved EventType = "AgentRemoved"
 
-	// Reorganization
 	ReorganizationStarted EventType = "ReorganizationStarted"
 
 	ReorganizationCompleted EventType = "ReorganizationCompleted"
 
-	// Governance
 	PolicyApproved EventType = "PolicyApproved"
 
 	PolicyRejected EventType = "PolicyRejected"
-
-	// Blockchain (future)
 
 	BlockchainApproved EventType = "BlockchainApproved"
 
@@ -46,24 +39,17 @@ const (
 )
 
 type Event struct {
+	ID string `json:"id"`
 
-	// Unique identifier for this event
-	ID string
+	CorrelationID string `json:"correlation_id"`
 
-	// Groups related events belonging to the same
-	// organizational change proposal (OCP)
-	CorrelationID string
+	Time time.Time `json:"time"`
 
-	// Time the event was created
-	Time time.Time
-	// mission id
-	MissionID string
-	// Event category
-	Type EventType
+	MissionID string `json:"mission_id"`
 
-	// Component that produced the event
-	Source string
+	Type EventType `json:"type"`
 
-	// Event-specific data
-	Payload any
+	Source string `json:"source"`
+
+	Payload any `json:"payload"`
 }
