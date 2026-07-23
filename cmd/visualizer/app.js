@@ -3,238 +3,431 @@ new WebSocket(
     "ws://localhost:8080/events"
 );
 
-
 const timeline =
 document.getElementById("timeline");
-
 
 const status =
 document.getElementById("status");
 
-
 const hierarchyView =
 document.getElementById("hierarchy");
 
+const missionInfo =
+document.getElementById("mission-info");
 
+let dashboard = {
 
-let hierarchy = {
+    missionID: "",
 
-    mission:"",
-    domains:{}
+    mission: "",
+
+    status: "Waiting",
+
+    phase: "None",
+
+    coordinator: "",
+
+    activeDomains: 0,
+
+    activeAgents: 0,
+
+    llmTime: "",
+
+    domains: {}
 
 };
 
-
-
-ws.onopen=function(){
+ws.onopen = function () {
 
     status.innerHTML =
-    "Connected to CDHMAS Event Gateway";
+        "Connected to CDHMAS Event Gateway";
 
 };
 
-
-
-ws.onmessage=function(message){
-
+ws.onmessage = function (message) {
 
     const event =
-    JSON.parse(message.data);
-
+        JSON.parse(message.data);
 
     console.log(event);
 
-
-
     status.innerHTML =
-    "Last Event: " + event.type;
-
-
+        "Last Event: " + event.type;
 
     addEvent(event);
 
-
-
     processEvent(event);
 
-
+    renderMissionInfo();
 
     renderHierarchy();
 
+};
+
+ws.onerror = function () {
+
+    status.innerHTML =
+        "WebSocket Error";
 
 };
 
-
-
-
-function addEvent(event){
-
+function addEvent(event) {
 
     const div =
-    document.createElement("div");
+        document.createElement("div");
 
-
-    div.className="event";
-
+    div.className = "event";
 
     div.innerHTML =
-    `
-    <b>${event.type}</b>
-    <br>
-    Mission:
-    ${event.mission_id}
-    `;
-
+        `
+        <b>${event.type}</b>
+        <br>
+        Mission:
+        ${event.mission_id}
+        `;
 
     timeline.prepend(div);
 
 }
 
+function processEvent(event) {
 
-
-
-function processEvent(event){
-
-
-
-    switch(event.type){
-
+    switch (event.type) {
 
         case "MissionCreated":
 
-            hierarchy.mission =
-            event.mission_id;
+            dashboard.missionID =
+                event.mission_id;
+
+            dashboard.status =
+                "Running";
+
+            dashboard.phase =
+                "Mission Created";
 
             break;
-
-
-
-        case "DomainActivated":
-
-
-            let domain =
-            event.payload.domain;
-
-
-            hierarchy.domains[domain]=
-            {
-                active:true,
-                agents:[]
-            };
-
-
-            break;
-
-
-
-        case "DomainDeactivated":
-
-    const removed =
-    event.payload.Domain;
-
-    delete hierarchy.domains[removed];
-
-    break;
-
-
 
         case "HierarchyCreated":
 
-    hierarchy.mission = event.payload.mission;
+            dashboard.mission =
+                event.payload.mission;
 
-    hierarchy.domains = {};
+            dashboard.phase =
+                "Hierarchy Created";
 
-    event.payload.nodes.forEach(node => {
+            dashboard.domains = {};
 
-        hierarchy.domains[node.domain] = {
-            active: true,
-            coordinator: node.coordinator,
-            agents: node.agents
-        };
+            dashboard.activeAgents = 0;
 
-    });
+            dashboard.coordinator = "";
 
-    break;
+            event.payload.nodes.forEach(node => {
 
+                dashboard.domains[node.domain] = {
 
-    break;
+                    coordinator: node.coordinator,
 
+                    agents: node.agents
 
+                };
+
+                if (node.coordinator) {
+
+                    dashboard.coordinator =
+                        node.domain;
+
+                }
+
+                dashboard.activeAgents +=
+                    node.agents.length;
+
+            });
+
+            dashboard.activeDomains =
+                Object.keys(
+                    dashboard.domains
+                ).length;
+
+            break;
+
+        case "DomainDeactivated":
+
+            // Temporary until backend JSON is standardized
+            const removed =
+                event.payload.domain ??
+                event.payload.Domain;
+
+            delete dashboard.domains[removed];
+
+            dashboard.activeDomains =
+                Object.keys(
+                    dashboard.domains
+                ).length;
+
+            dashboard.activeAgents = 0;
+
+            Object.values(
+                dashboard.domains
+            ).forEach(domain => {
+
+                dashboard.activeAgents +=
+                    domain.agents.length;
+
+            });
+
+            dashboard.phase =
+                "Domain Deactivated";
+
+            break;
+
+        case "ReorganizationStarted":
+
+            dashboard.phase =
+                "Reorganization Started";
+
+            break;
+
+        case "ReorganizationCompleted":
+
+            dashboard.phase =
+                "Reorganization Completed";
+
+            break;
 
     }
 
+}
+
+function renderMissionInfo() {
+
+    missionInfo.innerHTML =
+        `
+        <b>Mission ID</b><br>
+        ${dashboard.missionID}
+        <br><br>
+
+        <b>Mission</b><br>
+        ${dashboard.mission}
+        <br><br>
+
+        <b>Status</b><br>
+        ${dashboard.status}
+        <br><br>
+
+        <b>Current Phase</b><br>
+        ${dashboard.phase}
+        <br><br>
+
+        <b>Coordinator</b><br>
+        ${dashboard.coordinator}
+        <br><br>
+
+        <b>Active Domains</b><br>
+        ${dashboard.activeDomains}
+        <br><br>
+
+        <b>Active Agents</b><br>
+        ${dashboard.activeAgents}
+        `;
 
 }
 
+function renderHierarchy() {
+
+    let html = "";
+
+    html += `
+        <div class="mission-title">
+            <b>Mission:</b>
+            ${dashboard.mission}
+        </div>
+    `;
+
+
+    html += `
+        <div class="domains-container">
+    `;
+
+
+    for (let domain in dashboard.domains) {
+
+
+        const d =
+            dashboard.domains[domain];
+
+
+        let domainClass =
+            getDomainClass(domain);
 
 
 
-function renderHierarchy(){
-console.log(hierarchy);
+        html +=
+        `
+        <div class="domain-card ${domainClass}
+            ${d.coordinator ? "coordinator" : ""}">
 
-    let html="";
+
+            <div class="domain-header">
+
+                ${d.coordinator ? "⭐ " : ""}
+
+                ${getDomainIcon(domain)}
+                ${domain}
+
+            </div>
+
+
+            ${
+                d.coordinator
+                ?
+                `<div class="coordinator-label">
+                    Coordinator Domain
+                 </div>`
+                :
+                ""
+            }
+
+
+            <div class="agents">
+
+        `;
+
+
+
+        d.agents.forEach(agent => {
+
+
+            html +=
+            `
+            <div class="agent-card">
+
+                <b>${agent.id}</b>
+
+                <br>
+
+                ${agent.name}
+
+                <br>
+
+                <span>
+                    ${agent.role}
+                </span>
+
+            </div>
+            `;
+
+
+        });
+
+
+
+        html +=
+        `
+            </div>
+
+        </div>
+        `;
+
+
+    }
 
 
     html +=
-    "<b>Mission:</b> "
-    + hierarchy.mission
-    +"<br><br>";
-
-
-
-    for(
-    let domain in hierarchy.domains
-){
-
-
-    let d = hierarchy.domains[domain];
-
-html += `
-<div class="domain">
-    <h3>${d.coordinator ? "⭐ " : ""}${domain}</h3>
-`;
-
-d.agents.forEach(agent => {
-
-    html += `
-    <div class="agent">
-        ${agent.id}<br>
-        ${agent.name}<br>
-        <small>${agent.role}</small>
-    </div>
+    `
+        </div>
     `;
 
-});
-
-html += "</div>";
-
-}
 
 
-
-    if(
-        Object.keys(hierarchy.domains).length===0
+    if (
+        Object.keys(
+            dashboard.domains
+        ).length === 0
     ){
 
-        html+="No active domains";
+        html +=
+        `
+        <div class="empty">
+            No active domains
+        </div>
+        `;
 
     }
 
 
-
     hierarchyView.innerHTML =
-    html;
-
+        html;
 
 }
 
+function getDomainClass(domain){
 
 
+    switch(domain){
 
 
-ws.onerror=function(){
+        case "FireManagement":
+            return "fire";
 
-    status.innerHTML =
-    "WebSocket error";
 
-};
+        case "MedicalManagement":
+            return "medical";
+
+
+        case "PoliceManagement":
+            return "police";
+
+
+        case "TrafficManagement":
+            return "traffic";
+
+
+        case "EvacuationManagement":
+            return "evacuation";
+
+
+        case "CommunicationManagement":
+            return "communication";
+
+
+        case "ResourceManagement":
+            return "resource";
+
+
+        default:
+            return "";
+
+    }
+
+}
+
+function getDomainIcon(domain){
+
+    switch(domain){
+
+        case "FireManagement":
+            return "🔥";
+
+        case "MedicalManagement":
+            return "🏥";
+
+        case "PoliceManagement":
+            return "🚓";
+
+        case "TrafficManagement":
+            return "🚦";
+
+        case "EvacuationManagement":
+            return "🚑";
+
+        case "CommunicationManagement":
+            return "📡";
+
+        case "ResourceManagement":
+            return "📦";
+
+        default:
+            return "🌐";
+    }
+
+}
