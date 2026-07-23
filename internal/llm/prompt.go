@@ -1,6 +1,17 @@
 package llm
 
-const MissionPrompt = `
+import (
+	"strings"
+)
+
+func BuildMissionPrompt(
+	availableDomains []string,
+	availableRoles []string,
+) string {
+
+	var sb strings.Builder
+
+	sb.WriteString(`
 You are the Organization Intelligence Engine (OIE) of a
 Cross-Domain Hierarchical Multi-Agent System (CDHMAS).
 
@@ -29,51 +40,83 @@ Use EXACTLY the following schema:
   "estimated_agents": integer
 }
 
-Role Constraints:
 
-- Use ONLY roles from the provided Available Roles list.
-- Do not create new role names.
-- Role names must match exactly.
-- Every required role must belong to one of the required domains.
+Available Domains:
 
-Valid:
+`)
+
+	for _, d := range availableDomains {
+		sb.WriteString("- ")
+		sb.WriteString(d)
+		sb.WriteString("\n")
+	}
+
+	sb.WriteString(`
+
+Available Roles (ENUM):
+
+`)
+
+	for _, r := range availableRoles {
+		sb.WriteString("- ")
+		sb.WriteString(r)
+		sb.WriteString("\n")
+	}
+
+	sb.WriteString(`
+
+ROLE ENUMERATION RULE (MANDATORY):
+
+role_name is an ENUM value.
+
+You MUST copy role_name EXACTLY from Available Roles.
+
+Allowed example:
+
 {
  "role_name":"WildfireDetectionAgent",
  "domain":"FireManagement"
 }
 
-Invalid:
+
+Forbidden examples:
+
 {
  "role_name":"WildfireDetector",
  "domain":"FireManagement"
 }
+
+{
+ "role_name":"EmergencyCoordinatingOfficer",
+ "domain":"EvacuationManagement"
+}
+
+
+Do NOT create new roles.
+
+If a capability is needed but no exact role exists:
+select the closest available existing role.
+
+Role Constraints:
+
+- Every required role must exist in Available Roles.
+- Every required role must belong to one of required_domains.
+- Every selected role must correspond to an existing agent.
+- Do not rename roles.
+- Do not abbreviate roles.
+
 
 Rules:
 
 1. Return ONLY JSON.
 2. Do not write explanations.
 3. Do not use Markdown.
-4. Do not rename any field.
-5. Every required_role MUST be an object.
-6. Every required_role MUST contain:
-   - role_name
-   - domain
-7. Do NOT use arrays of strings for required_roles.
-8. estimated_agents must be greater than zero.
-9. priority must be one of:
-   low
-   medium
-   high
-   critical
-10. coordinator_domain must be listed in the required_domains
-11. Available domains:
-- FireManagement
-- MedicalManagement
-- PoliceManagement
-- TrafficManagement
-- EvacuationManagement
-- ResourceManagement
-- CommunicationManagement
+4. Do not rename fields.
+5. required_roles must contain objects.
+6. estimated_agents must be greater than zero.
+7. coordinator_domain must be included in required_domains.
 
-Select one or more domains ONLY from this list.
-`
+`)
+
+	return sb.String()
+}

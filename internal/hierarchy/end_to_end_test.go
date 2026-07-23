@@ -193,12 +193,14 @@ func TestCDHMASEndToEndReorganization(t *testing.T) {
 	// 6. Apply dynamic reorganization
 	//--------------------------------------------------
 	bus := events.NewBus()
+
 	hierarchy.ApplyReorganization(
 		&h,
 		intent,
 		agentRegistry,
 		testPolicies(),
 		bus,
+		"test-mission",
 	)
 
 	//--------------------------------------------------

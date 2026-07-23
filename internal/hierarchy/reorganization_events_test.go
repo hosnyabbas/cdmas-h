@@ -49,6 +49,7 @@ func TestRealReorganizationEventLifecycle(t *testing.T) {
 		registry,
 		policies,
 		bus,
+		"test-mission",
 	)
 
 	if err != nil {

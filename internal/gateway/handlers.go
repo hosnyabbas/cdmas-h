@@ -62,8 +62,15 @@ func (s *Server) publishHandler(
 		return
 	}
 
+	log.Println(
+		"Event received:",
+		event.Type,
+		"Mission:",
+		event.MissionID,
+	)
+	log.Println("HTTP Publish BEGIN:", event.Type)
 	s.hub.Publish(event)
-
+	log.Println("HTTP Publish END:", event.Type)
 	w.WriteHeader(http.StatusOK)
 }
 

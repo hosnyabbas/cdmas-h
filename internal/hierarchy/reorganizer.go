@@ -17,13 +17,15 @@ func ApplyReorganization(
 	agentRegistry *config.AgentRegistry,
 	policies *policy.Policies,
 	bus *events.Bus,
+	missionID string,
 ) error {
 	bus.Publish(events.Event{
-		ID:      uuid.New().String(),
-		Time:    time.Now(),
-		Type:    events.ReorganizationStarted,
-		Source:  "HierarchyEngine",
-		Payload: intent,
+		ID:        uuid.New().String(),
+		Time:      time.Now(),
+		Type:      events.ReorganizationStarted,
+		Source:    "HierarchyEngine",
+		MissionID: missionID,
+		Payload:   intent,
 	})
 
 	// Remove deactivated domains
@@ -39,6 +41,7 @@ func ApplyReorganization(
 			h,
 			domain,
 			bus,
+			missionID,
 		)
 	}
 
@@ -98,11 +101,12 @@ func ApplyReorganization(
 	}
 
 	bus.Publish(events.Event{
-		ID:      uuid.New().String(),
-		Time:    time.Now(),
-		Type:    events.ReorganizationCompleted,
-		Source:  "HierarchyEngine",
-		Payload: intent,
+		ID:        uuid.New().String(),
+		Time:      time.Now(),
+		Type:      events.ReorganizationCompleted,
+		Source:    "HierarchyEngine",
+		MissionID: missionID,
+		Payload:   intent,
 	})
 
 	return nil
@@ -112,6 +116,7 @@ func removeDomain(
 	h *Hierarchy,
 	domain string,
 	bus *events.Bus,
+	missionID string,
 ) {
 
 	nodes := make([]Node, 0)
@@ -133,8 +138,8 @@ func removeDomain(
 
 		Type: events.DomainDeactivated,
 
-		Source: "HierarchyEngine",
-
+		Source:    "HierarchyEngine",
+		MissionID: missionID,
 		Payload: events.DomainPayload{
 			Domain: domain,
 		},

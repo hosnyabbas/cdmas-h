@@ -51,6 +51,7 @@ func TestApplyReorganization_ActivateDomain(t *testing.T) {
 		registry,
 		testPolicies(),
 		bus,
+		"test-mission",
 	)
 
 	found := false
@@ -99,6 +100,7 @@ func TestApplyReorganization_DeactivateDomain(t *testing.T) {
 		registry,
 		testPolicies(),
 		bus,
+		"test-mission",
 	)
 
 	for _, node := range h.Nodes {
@@ -177,6 +179,7 @@ func TestApplyReorganization_ActivateDomainWithAgents(t *testing.T) {
 		registry,
 		testPolicies(),
 		bus,
+		"test-mission",
 	)
 
 	var medicalNode *Node

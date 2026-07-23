@@ -35,9 +35,20 @@ func (b *Bus) Publish(e Event) {
 	b.mutex.RLock()
 	defer b.mutex.RUnlock()
 
-	for _, ch := range b.subscribers {
+	println(
+		"BUS PUBLISH:",
+		string(e.Type),
+		e.MissionID,
+		"Subscribers:",
+		len(b.subscribers),
+	)
+
+	for i, ch := range b.subscribers {
+
+		println(" -> sending to subscriber", i)
 
 		ch <- e
-	}
 
+		println(" <- delivered to subscriber", i)
+	}
 }

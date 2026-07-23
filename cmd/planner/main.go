@@ -9,6 +9,7 @@ import (
 	"github.com/hosny/CDHMAS/internal/config"
 	"github.com/hosny/CDHMAS/internal/events"
 	"github.com/hosny/CDHMAS/internal/events/client"
+	"github.com/hosny/CDHMAS/internal/gateway"
 	"github.com/hosny/CDHMAS/internal/hierarchy"
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/metrics"
@@ -24,23 +25,15 @@ func main() {
 
 	eventBus := appRuntime.EventBus
 	missionManager := mission.NewManager()
+
 	visualizerPublisher := client.NewHTTPPublisher(
 		"http://localhost:8080/publish",
 	)
 
-	// Subscribe to planner events
-	eventChannel := eventBus.Subscribe()
-
-	// Forward planner events to the visualizer
-	go func() {
-		for event := range eventChannel {
-
-			err := visualizerPublisher.Publish(event)
-			if err != nil {
-				fmt.Println("Visualizer publish error:", err)
-			}
-		}
-	}()
+	forwarder := gateway.StartForwarder(
+		eventBus,
+		visualizerPublisher,
+	)
 	//------------------------------------------------------------
 	// Load configuration
 	//------------------------------------------------------------
@@ -93,7 +86,12 @@ func main() {
 
 	fmt.Println("Waiting LLM Proposal.....")
 
-	organizationAnswer, err := client.Generate(llm.MissionPrompt)
+	missionPrompt := llm.BuildMissionPrompt(
+		domainRegistry.IDs(),
+		agentRegistry.Roles(),
+	)
+
+	organizationAnswer, err := client.Generate(missionPrompt)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -104,6 +102,11 @@ func main() {
 		[]byte(organizationAnswer),
 		&proposal,
 	)
+	validator.NormalizeRoles(
+		&proposal,
+		agentRegistry,
+	)
+
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -290,6 +293,7 @@ func main() {
 		agentRegistry,
 		policies,
 		eventBus,
+		currentMission.ID,
 	)
 
 	// Validate updated hierarchy
@@ -318,6 +322,11 @@ func main() {
 	fmt.Println("\n========== UPDATED HIERARCHY ==========")
 
 	hierarchy.Print(hier)
+	fmt.Println("Waiting for event forwarding...")
+
+	forwarder.Wait()
+
+	fmt.Println("All events forwarded successfully")
 
 }
 
