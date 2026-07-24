@@ -519,6 +519,7 @@ func main() {
 
 }
 
+// ////////
 func buildReorganizationPrompt(
 	availableDomains []string,
 	availableRoles []string,
