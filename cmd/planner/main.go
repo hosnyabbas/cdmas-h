@@ -28,6 +28,13 @@ const MaxProposalRetries = 3
 func main() {
 
 	appRuntime := runtime.New()
+	plannerMetrics :=
+		metrics.NewPlannerMetrics()
+	repairCount := 0
+	retryCount := 0
+	firstPass := false
+
+	plannerMetrics.RecordRequest()
 
 	eventBus := appRuntime.EventBus
 	missionManager := mission.NewManager()
@@ -148,6 +155,14 @@ func main() {
 				&proposal,
 			)
 
+		if len(repairs) > 0 {
+
+			plannerMetrics.RecordRepair()
+
+			repairCount += len(repairs)
+
+		}
+
 		for _, r := range repairs {
 
 			fmt.Println(
@@ -167,6 +182,15 @@ func main() {
 		if err == nil {
 
 			accepted = true
+
+			if attempt == 1 {
+
+				plannerMetrics.
+					RecordFirstPassAcceptance()
+
+				firstPass = true
+
+			}
 
 			break
 
@@ -188,6 +212,10 @@ func main() {
 			fmt.Println(
 				"Proposal requires LLM retry",
 			)
+
+			plannerMetrics.RecordRetry()
+
+			retryCount++
 
 			var messages []string
 
@@ -443,6 +471,47 @@ func main() {
 
 	hierarchy.Print(hier)
 	fmt.Println("Waiting for event forwarding...")
+
+	plannerMetrics.RecordSuccess(
+		timer.Elapsed(),
+	)
+	result :=
+		metrics.NewExperimentResult(
+			proposal.Mission,
+			true,
+			firstPass,
+			repairCount,
+			retryCount,
+			timer.Elapsed(),
+		)
+
+	err =
+		metrics.SaveExperimentResult(
+			"experiments/results.json",
+			result,
+		)
+
+	if err != nil {
+
+		log.Println(
+			"Failed saving experiment result:",
+			err,
+		)
+
+	}
+	fmt.Println(
+		"\n===== PLANNER METRICS =====",
+	)
+
+	for key, value := range plannerMetrics.Report() {
+
+		fmt.Println(
+			key,
+			":",
+			value,
+		)
+
+	}
 
 	forwarder.Wait()
 

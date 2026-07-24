@@ -1,0 +1,11 @@
+[
+  {
+    "timestamp": "2026-07-24T14:01:50+03:00",
+    "mission": "Detect wildfire and coordinate evacuation",
+    "success": true,
+    "first_pass_accepted": true,
+    "repairs": 0,
+    "retries": 0,
+    "planning_time": "51.487200818s"
+  }
+]
