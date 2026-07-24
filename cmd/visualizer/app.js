@@ -14,6 +14,18 @@ document.getElementById("hierarchy");
 
 const missionInfo =
 document.getElementById("mission-info");
+const filter =
+document.getElementById("event-filter");
+
+let selectedFilter = "All";
+
+filter.onchange = function () {
+
+    selectedFilter = filter.value;
+
+    applyFilter();
+
+};
 
 let dashboard = {
 
@@ -73,21 +85,28 @@ ws.onerror = function () {
 
 function addEvent(event) {
 
-    const div =
-        document.createElement("div");
+    const div = document.createElement("div");
 
-    div.className = "event";
+    div.className = "event " + getEventClass(event.type);
 
-    div.innerHTML =
-        `
-        <b>${event.type}</b>
-        <br>
-        Mission:
-        ${event.mission_id}
-        `;
+    const time = new Date(event.time).toLocaleTimeString();
+
+    div.innerHTML = `
+        <div class="event-header">
+            <span class="event-time">${time}</span>
+            <span class="event-icon">${getEventIcon(event.type)}</span>
+            <span class="event-title">${getEventName(event.type)}</span>
+        </div>
+
+        <div class="event-body">
+            Mission: ${event.mission_id}
+        </div>
+    `;
 
     timeline.prepend(div);
-
+    applyFilter();
+    // Auto-scroll (if you switch to append, use scrollTop = scrollHeight)
+    timeline.scrollTop = 0;
 }
 
 function processEvent(event) {
@@ -428,6 +447,142 @@ function getDomainIcon(domain){
 
         default:
             return "🌐";
+    }
+
+}
+function getEventIcon(type) {
+
+    switch(type){
+
+        case "MissionCreated":
+            return "🚀";
+
+        case "MissionCompleted":
+            return "🏁";
+
+        case "OrganizationGenerated":
+            return "🧠";
+
+        case "HierarchyCreated":
+            return "🌳";
+
+        case "DomainActivated":
+            return "🟢";
+
+        case "DomainDeactivated":
+            return "🔴";
+
+        case "AgentAssigned":
+            return "👤";
+
+        case "AgentRemoved":
+            return "➖";
+
+        case "ReorganizationStarted":
+            return "🔄";
+
+        case "ReorganizationCompleted":
+            return "✅";
+
+        case "CoordinatorChanged":
+            return "👑";
+
+        case "PolicyApproved":
+            return "✔️";
+
+        case "PolicyRejected":
+            return "❌";
+
+        case "BlockchainApproved":
+            return "⛓️";
+
+        case "BlockchainRejected":
+            return "🚫";
+
+        default:
+            return "📌";
+    }
+}
+
+function getEventClass(type){
+
+    switch(type){
+
+        case "MissionCreated":
+        case "MissionCompleted":
+            return "mission";
+
+        case "HierarchyCreated":
+        case "DomainActivated":
+        case "DomainDeactivated":
+            return "hierarchy";
+
+        case "ReorganizationStarted":
+        case "ReorganizationCompleted":
+            return "reorganization";
+
+        case "PolicyApproved":
+        case "PolicyRejected":
+            return "policy";
+
+        case "BlockchainApproved":
+        case "BlockchainRejected":
+            return "blockchain";
+
+        default:
+            return "";
+    }
+}
+
+function matchesFilter(eventElement) {
+
+    if (selectedFilter === "All")
+        return true;
+
+    return eventElement.classList.contains(
+        selectedFilter.toLowerCase()
+    );
+}
+
+function applyFilter() {
+
+    document
+        .querySelectorAll("#timeline .event")
+        .forEach(event => {
+
+            event.style.display =
+                matchesFilter(event)
+                ? ""
+                : "none";
+
+        });
+
+}
+
+function getEventName(type){
+
+    switch(type){
+
+        case "MissionCreated":
+            return "Mission Created";
+
+        case "HierarchyCreated":
+            return "Hierarchy Created";
+
+        case "ReorganizationStarted":
+            return "Reorganization Started";
+
+        case "ReorganizationCompleted":
+            return "Reorganization Completed";
+
+        case "DomainActivated":
+            return "Domain Activated";
+
+        case "DomainDeactivated":
+            return "Domain Deactivated";
+
+        default:
+            return type;
     }
 
 }
