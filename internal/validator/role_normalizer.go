@@ -59,5 +59,5 @@ func findClosestRole(
 	}
 
 	// fallback
-	return roles[0]
+	return input
 }

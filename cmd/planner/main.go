@@ -23,6 +23,8 @@ import (
 	"github.com/hosny/CDHMAS/internal/validator"
 )
 
+const MaxProposalRetries = 3
+
 func main() {
 
 	appRuntime := runtime.New()
@@ -95,33 +97,131 @@ func main() {
 		agentRegistry.Roles(),
 	)
 
-	organizationAnswer, err := client.Generate(missionPrompt)
-	if err != nil {
-		log.Fatal(err)
-	}
-
 	var proposal llm.OrganizationProposal
 
-	err = json.Unmarshal(
-		[]byte(organizationAnswer),
-		&proposal,
-	)
-	validator.NormalizeRoles(
-		&proposal,
-		agentRegistry,
-	)
+	accepted := false
+	currentPrompt := missionPrompt
+	for attempt := 1; attempt <= MaxProposalRetries; attempt++ {
 
-	if err != nil {
+		fmt.Printf(
+			"\nLLM Proposal Attempt %d/%d\n",
+			attempt,
+			MaxProposalRetries,
+		)
+
+		organizationAnswer, err :=
+			client.Generate(
+				currentPrompt,
+			)
+
+		if err != nil {
+
+			log.Fatal(err)
+
+		}
+
+		err =
+			json.Unmarshal(
+				[]byte(organizationAnswer),
+				&proposal,
+			)
+
+		if err != nil {
+
+			fmt.Println(
+				"Invalid JSON returned by LLM",
+			)
+
+			continue
+
+		}
+
+		// Trusted Organization Intelligence Engine
+
+		validator.NormalizeRoles(
+			&proposal,
+			agentRegistry,
+		)
+
+		repairs :=
+			validator.RepairProposal(
+				&proposal,
+			)
+
+		for _, r := range repairs {
+
+			fmt.Println(
+				"Repair:",
+				r,
+			)
+		}
+
+		///
+		err =
+			validator.ValidateProposal(
+				proposal,
+				domainRegistry,
+				agentRegistry,
+			)
+
+		if err == nil {
+
+			accepted = true
+
+			break
+
+		}
+
+		validationErr, ok :=
+			err.(*validator.ValidationError)
+
+		if !ok {
+
+			log.Fatal(err)
+
+		}
+
+		if validationErr.HasClass(
+			validator.RetryLLM,
+		) {
+
+			fmt.Println(
+				"Proposal requires LLM retry",
+			)
+
+			var messages []string
+
+			for _, issue := range validationErr.Issues {
+
+				messages = append(
+					messages,
+					issue.Message,
+				)
+			}
+
+			currentPrompt =
+				llm.BuildRetryPrompt(
+					currentPrompt,
+					messages,
+				)
+
+			continue
+		}
+
+		fmt.Println(
+			"Proposal rejected",
+		)
+
 		log.Fatal(err)
+
 	}
 
-	err = validator.ValidateProposal(
-		proposal,
-		domainRegistry,
-		agentRegistry,
-	)
-	if err != nil {
-		log.Fatal(err)
+	if !accepted {
+
+		log.Fatal(
+			"maximum LLM proposal retries exceeded",
+		)
+
 	}
 
 	fmt.Println("✓ Organization proposal validated")
