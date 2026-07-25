@@ -2,10 +2,18 @@ package runtime
 
 import (
 	"github.com/hosny/CDHMAS/internal/events"
+	"github.com/hosny/CDHMAS/internal/intelligence"
+	"github.com/hosny/CDHMAS/internal/situation"
 )
 
 type Runtime struct {
 	EventBus *events.Bus
+
+	Assessor intelligence.Assessor
+
+	Builder *situation.Builder
+
+	State *State
 }
 
 func New() *Runtime {
@@ -13,5 +21,11 @@ func New() *Runtime {
 	return &Runtime{
 
 		EventBus: events.NewBus(),
+
+		Assessor: intelligence.NewRuleAssessor(),
+
+		Builder: situation.NewBuilder(),
+
+		State: &State{},
 	}
 }

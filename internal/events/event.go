@@ -36,6 +36,14 @@ const (
 	MissionCreated EventType = "MissionCreated"
 
 	MissionCompleted EventType = "MissionCompleted"
+
+
+	// Situation lifecycle events.
+SituationCreated EventType = "SituationCreated"
+
+SituationUpdated EventType = "SituationUpdated"
+
+SituationResolved EventType = "SituationResolved"
 	// -----------------------------------------------------------------------------
 // Operational Events (Environment)
 // -----------------------------------------------------------------------------
@@ -59,6 +67,10 @@ TrafficCongestionDetected EventType = "TrafficCongestionDetected"
 HospitalOverloaded EventType = "HospitalOverloaded"
 
 ResourceShortage EventType = "ResourceShortage"
+
+OrganizationProposalGenerated EventType = "OrganizationProposalGenerated"
+
+
 )
 
 type Event struct {

@@ -15,6 +15,7 @@ import (
 	"github.com/hosny/CDHMAS/internal/events/client"
 	"github.com/hosny/CDHMAS/internal/gateway"
 	"github.com/hosny/CDHMAS/internal/hierarchy"
+	"github.com/hosny/CDHMAS/internal/intelligence"
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/metrics"
 	"github.com/hosny/CDHMAS/internal/mission"
@@ -90,6 +91,29 @@ func main() {
 	//------------------------------------------------------------
 
 	client := llm.NewOllamaClient()
+
+	//------------------------------------------------------------
+	// Autonomous Event-Driven Organization Intelligence
+	//------------------------------------------------------------
+
+	service := intelligence.NewOrganizationService(
+		client,
+		domainRegistry.IDs(),
+		agentRegistry.Roles(),
+		domainRegistry,
+		agentRegistry,
+	)
+
+	organizationSubscriber :=
+		intelligence.NewSubscriber(
+			eventBus,
+			service,
+		)
+	organizationSubscriber.Start()
+
+	//subscriber.Start()
+
+	fmt.Println("✓ Organization Intelligence Subscriber started")
 
 	//------------------------------------------------------------
 	// STEP 1: Initial Organization Generation
@@ -258,6 +282,38 @@ func main() {
 		proposal.Mission,
 		proposal.Priority,
 	)
+
+	go func() {
+
+		time.Sleep(3 * time.Second)
+
+		fmt.Println("\n===== SIMULATING EXPLOSION EVENT =====")
+
+		appRuntime.Process(
+			events.Event{
+
+				ID: uuid.NewString(),
+
+				CorrelationID: uuid.NewString(),
+
+				Time: time.Now(),
+
+				MissionID: currentMission.ID,
+
+				Type: events.ExplosionDetected,
+
+				Source: "industrial-sensor",
+
+				Payload: events.OperationalPayload{
+
+					Severity: "CRITICAL",
+
+					Description: "Explosion detected in energy infrastructure facility",
+				},
+			},
+		)
+
+	}()
 
 	fmt.Println(
 		"Mission ID:",

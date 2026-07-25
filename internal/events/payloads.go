@@ -53,3 +53,39 @@ type OperationalPayload struct {
     Description string   `json:"description"`
     Location    Location `json:"location"`
 }
+
+
+
+// SituationPayload describes a generated CDHMAS situation.
+type SituationPayload struct {
+
+	SituationID string `json:"situation_id"`
+
+	MissionID string `json:"mission_id"`
+
+	Type string `json:"type"`
+
+	Severity string `json:"severity"`
+
+	AffectedDomains []string `json:"affected_domains"`
+
+	Description string `json:"description"`
+
+	Status string `json:"status"`
+}
+
+// OrganizationProposalPayload contains the LLM-generated proposal.
+type OrganizationProposalPayload struct {
+
+	MissionID string `json:"mission_id"`
+
+	SituationID string `json:"situation_id"`
+
+	Proposal string `json:"proposal"`
+}
+
+// HierarchyPayload represents a created or updated hierarchy.
+type HierarchyPayload struct {
+	Mission string
+	Domains []string
+}
