@@ -36,6 +36,29 @@ const (
 	MissionCreated EventType = "MissionCreated"
 
 	MissionCompleted EventType = "MissionCompleted"
+	// -----------------------------------------------------------------------------
+// Operational Events (Environment)
+// -----------------------------------------------------------------------------
+
+ExplosionDetected EventType = "ExplosionDetected"
+
+FireDetected EventType = "FireDetected"
+
+FloodDetected EventType = "FloodDetected"
+
+PowerOutageDetected EventType = "PowerOutageDetected"
+
+WaterLeakDetected EventType = "WaterLeakDetected"
+
+CyberAttackDetected EventType = "CyberAttackDetected"
+
+RoadBlocked EventType = "RoadBlocked"
+
+TrafficCongestionDetected EventType = "TrafficCongestionDetected"
+
+HospitalOverloaded EventType = "HospitalOverloaded"
+
+ResourceShortage EventType = "ResourceShortage"
 )
 
 type Event struct {

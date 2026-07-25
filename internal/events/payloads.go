@@ -35,3 +35,21 @@ type PolicyPayload struct {
 	Approved bool
 	Reason   string
 }
+
+// -----------------------------------------------------------------------------
+// Operational Event Payloads
+// -----------------------------------------------------------------------------
+
+// Location identifies where an operational event occurred.
+type Location struct {
+    Latitude  float64 `json:"latitude"`
+    Longitude float64 `json:"longitude"`
+    Name      string  `json:"name"`
+}
+
+// OperationalPayload is attached to environment events.
+type OperationalPayload struct {
+    Severity    string   `json:"severity"`
+    Description string   `json:"description"`
+    Location    Location `json:"location"`
+}
