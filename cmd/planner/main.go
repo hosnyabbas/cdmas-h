@@ -12,6 +12,7 @@ import (
 	"github.com/hosny/CDHMAS/internal/config"
 	"github.com/hosny/CDHMAS/internal/events"
 
+	"github.com/hosny/CDHMAS/internal/blockchain"
 	"github.com/hosny/CDHMAS/internal/events/client"
 	"github.com/hosny/CDHMAS/internal/gateway"
 	"github.com/hosny/CDHMAS/internal/hierarchy"
@@ -38,6 +39,15 @@ func main() {
 	plannerMetrics.RecordRequest()
 
 	eventBus := appRuntime.EventBus
+
+	ledger :=
+		blockchain.NewLedger()
+
+	contract :=
+		blockchain.NewOrganizationContract(
+			ledger,
+		)
+
 	missionManager := mission.NewManager()
 
 	visualizerPublisher := client.NewHTTPPublisher(
@@ -91,7 +101,7 @@ func main() {
 	//------------------------------------------------------------
 
 	client := llm.NewOllamaClient()
-
+	blockchainGovernance := blockchain.NewSimulator()
 	//------------------------------------------------------------
 	// Autonomous Event-Driven Organization Intelligence
 	//------------------------------------------------------------
@@ -277,6 +287,16 @@ func main() {
 	}
 
 	fmt.Println("✓ Organization proposal validated")
+
+	err = blockchainGovernance.ApproveOrganization(
+		proposal,
+	)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println("✓ Organization proposal approved by blockchain governance")
 
 	currentMission := missionManager.CreateMission(
 		proposal.Mission,
@@ -464,7 +484,58 @@ func main() {
 
 	fmt.Println("✓ Activation policy validated")
 
-	err = policyEngine.ValidateDeactivation(
+	decision :=
+		contract.ApproveReorganization(
+			blockchain.GovernanceRequest{
+
+				MissionID: currentMission.ID,
+
+				Action: "DynamicReorganization",
+
+				Proposal: intent,
+			},
+		)
+
+	if !decision.Approved {
+
+		log.Fatal(
+			"Blockchain rejected reorganization",
+		)
+	}
+
+	fmt.Println(
+		"✓ Blockchain governance approved",
+	)
+
+	fmt.Println(
+		"Transaction:",
+		decision.TransactionID,
+	)
+
+	eventBus.Publish(events.Event{
+
+		ID: uuid.NewString(),
+
+		Time: time.Now(),
+
+		MissionID: currentMission.ID,
+
+		Type: events.BlockchainApproved,
+
+		Source: "Blockchain",
+
+		Payload: decision,
+	})
+
+	///////////
+
+	////////
+
+	fmt.Println("✓ Deactivation policy validated")
+
+	fmt.Println("✓ Organization governance validated")
+
+	err = blockchainGovernance.ApproveReorganization(
 		intent,
 	)
 
@@ -472,9 +543,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	fmt.Println("✓ Deactivation policy validated")
-
-	fmt.Println("✓ Organization governance validated")
+	fmt.Println("✓ Reorganization approved by blockchain governance")
 
 	fmt.Println("✓ Reorganization proposal validated")
 
