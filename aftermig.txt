@@ -1,0 +1,29 @@
+stdf1@stdf1:~/CDHMAS/CDHMAS$ ollama --version
+ollama version is 0.32.3
+stdf1@stdf1:~/CDHMAS/CDHMAS$ go version
+go version go1.26.0 linux/amd64
+stdf1@stdf1:~/CDHMAS/CDHMAS$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   experiments/results.json
+        modified:   internal/llm/ollama.go
+
+no changes added to commit (use "git add" and/or "git commit -a")
+stdf1@stdf1:~/CDHMAS/CDHMAS$ git add .
+stdf1@stdf1:~/CDHMAS/CDHMAS$ git commit -m "Restore CDHMAS pipeline with stable Ollama CPU inference"
+[main a76d304] Restore CDHMAS pipeline with stable Ollama CPU inference
+ 2 files changed, 32 insertions(+)
+stdf1@stdf1:~/CDHMAS/CDHMAS$ git push origin main
+Enumerating objects: 13, done.
+Counting objects: 100% (13/13), done.
+Delta compression using up to 24 threads
+Compressing objects: 100% (6/6), done.
+Writing objects: 100% (7/7), 840 bytes | 840.00 KiB/s, done.
+Total 7 (delta 4), reused 0 (delta 0)
+remote: Resolving deltas: 100% (4/4), completed with 4 local objects.
+To https://github.com/hosnyabbas/llm-blockchain-cdhmas.git
+   2442018..a76d304  main -> main
