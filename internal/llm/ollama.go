@@ -67,6 +67,11 @@ func (c *OllamaClient) Generate(prompt string) (string, error) {
 		return "", err
 	}
 
+    fmt.Println("========== RAW LLM RESPONSE ==========")
+    fmt.Println(result.Response)
+    fmt.Println("======================================")
+
+
 	if result.Response == "" {
 		return "", fmt.Errorf("empty response")
 	}
