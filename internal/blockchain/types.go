@@ -1,20 +1,6 @@
 package blockchain
 
-import (
-	"time"
-)
-
-type Transaction struct {
-	ID string
-
-	Type string
-
-	Timestamp time.Time
-
-	Payload any
-
-	Status string
-}
+import "time"
 
 type MissionRecord struct {
 	MissionID string

@@ -32,6 +32,7 @@ const (
 	BlockchainApproved EventType = "BlockchainApproved"
 
 	BlockchainRejected EventType = "BlockchainRejected"
+	BlockchainTransactionCreated EventType = "BlockchainTransactionCreated"
 
 	MissionCreated EventType = "MissionCreated"
 

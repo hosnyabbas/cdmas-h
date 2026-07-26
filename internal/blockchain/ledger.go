@@ -18,6 +18,9 @@ func NewLedger() *Ledger {
 }
 
 func (l *Ledger) Record(
+	missionID string,
+	actor string,
+	action string,
 	txType string,
 	payload any,
 ) string {
@@ -28,7 +31,13 @@ func (l *Ledger) Record(
 
 		Type: txType,
 
+		MissionID: missionID,
+
 		Timestamp: time.Now(),
+
+		Actor: actor,
+
+		Action: action,
 
 		Payload: payload,
 
@@ -42,4 +51,26 @@ func (l *Ledger) Record(
 		)
 
 	return tx.ID
+}
+
+func (l *Ledger) QueryMission(
+	missionID string,
+) []Transaction {
+
+	result :=
+		[]Transaction{}
+
+	for _, tx := range l.Transactions {
+
+		if tx.MissionID == missionID {
+
+			result =
+				append(
+					result,
+					tx,
+				)
+		}
+	}
+
+	return result
 }

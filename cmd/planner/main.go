@@ -288,7 +288,22 @@ func main() {
 
 	fmt.Println("✓ Organization proposal validated")
 
-	err = blockchainGovernance.ApproveOrganization(
+	currentMission := missionManager.CreateMission(
+		proposal.Mission,
+		proposal.Priority,
+	)
+
+	blockchainGovernance.RegisterMission(
+		blockchain.MissionRecord{
+			MissionID:   currentMission.ID,
+			Description: currentMission.Description,
+			Priority:    currentMission.Priority,
+			CreatedAt:   time.Now(),
+		},
+	)
+
+	blockchainGovernance.ApproveOrganization(
+		currentMission.ID,
 		proposal,
 	)
 
@@ -297,12 +312,6 @@ func main() {
 	}
 
 	fmt.Println("✓ Organization proposal approved by blockchain governance")
-
-	currentMission := missionManager.CreateMission(
-		proposal.Mission,
-		proposal.Priority,
-	)
-
 	go func() {
 
 		time.Sleep(3 * time.Second)
@@ -484,7 +493,7 @@ func main() {
 
 	fmt.Println("✓ Activation policy validated")
 
-	decision :=
+	decision, err :=
 		contract.ApproveReorganization(
 			blockchain.GovernanceRequest{
 
@@ -494,13 +503,21 @@ func main() {
 
 				Proposal: intent,
 			},
+			intent,
 		)
+
+	if err != nil {
+
+		log.Fatal(err)
+
+	}
 
 	if !decision.Approved {
 
 		log.Fatal(
 			"Blockchain rejected reorganization",
 		)
+
 	}
 
 	fmt.Println(
@@ -535,7 +552,8 @@ func main() {
 
 	fmt.Println("✓ Organization governance validated")
 
-	err = blockchainGovernance.ApproveReorganization(
+	blockchainGovernance.ApproveReorganization(
+		currentMission.ID,
 		intent,
 	)
 
@@ -641,6 +659,7 @@ func main() {
 	forwarder.Wait()
 
 	fmt.Println("All events forwarded successfully")
+	blockchainGovernance.Ledger.PrintAudit()
 
 }
 

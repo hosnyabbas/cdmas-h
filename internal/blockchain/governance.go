@@ -10,10 +10,12 @@ type Governance interface {
 	) error
 
 	ApproveOrganization(
+		missionID string,
 		proposal llm.OrganizationProposal,
 	) error
 
 	ApproveReorganization(
+		missionID string,
 		intent llm.ReorganizationIntent,
 	) error
 }

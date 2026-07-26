@@ -1,21 +1,17 @@
 package blockchain
 
 import (
-	"time"
-
-	"github.com/google/uuid"
-
 	"github.com/hosny/CDHMAS/internal/llm"
 )
 
 type Simulator struct {
-	Transactions []Transaction
+	Ledger *Ledger
 }
 
 func NewSimulator() *Simulator {
 
 	return &Simulator{
-		Transactions: make([]Transaction, 0),
+		Ledger: NewLedger(),
 	}
 }
 
@@ -23,76 +19,45 @@ func (s *Simulator) RegisterMission(
 	mission MissionRecord,
 ) error {
 
-	tx := Transaction{
-
-		ID: uuid.NewString(),
-
-		Type: "MissionRegistered",
-
-		Timestamp: time.Now(),
-
-		Payload: mission,
-
-		Status: "APPROVED",
-	}
-
-	s.Transactions =
-		append(
-			s.Transactions,
-			tx,
-		)
+	s.Ledger.Record(
+		mission.MissionID,
+		"GovernanceContract",
+		"RegisterMission",
+		"MissionRegistered",
+		mission,
+	)
 
 	return nil
 }
 
 func (s *Simulator) ApproveOrganization(
+	missionID string,
 	proposal llm.OrganizationProposal,
 ) error {
 
-	tx := Transaction{
-
-		ID: uuid.NewString(),
-
-		Type: "OrganizationApproved",
-
-		Timestamp: time.Now(),
-
-		Payload: proposal,
-
-		Status: "APPROVED",
-	}
-
-	s.Transactions =
-		append(
-			s.Transactions,
-			tx,
-		)
+	s.Ledger.Record(
+		missionID,
+		"GovernanceContract",
+		"ApproveOrganizationProposal",
+		"OrganizationApproved",
+		proposal,
+	)
 
 	return nil
 }
 
 func (s *Simulator) ApproveReorganization(
+	missionID string,
 	intent llm.ReorganizationIntent,
 ) error {
 
-	tx := Transaction{
-
-		ID: uuid.NewString(),
-
-		Type: "ReorganizationApproved",
-
-		Timestamp: time.Now(),
-
-		Payload: intent,
-
-		Status: "APPROVED",
-	}
-
-	s.Transactions =
-		append(
-			s.Transactions,
-			tx,
-		)
+	s.Ledger.Record(
+		missionID,
+		"GovernanceContract",
+		"ApproveHierarchyReorganization",
+		"ReorganizationApproved",
+		intent,
+	)
 
 	return nil
 }
