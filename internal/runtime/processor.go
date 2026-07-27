@@ -36,6 +36,46 @@ func (r *Runtime) Process(event events.Event) {
 				"HIGH",
 			)
 
+			if r.Dispatcher != nil {
+
+				for _, domain := range assessment.AffectedDomains {
+
+					task := Task{
+
+						ID: uuid.NewString(),
+
+						MissionID: event.MissionID,
+
+						Description: assessment.Reason,
+
+						Domain: domain,
+					}
+
+					dispatched :=
+						r.Dispatcher.Dispatch(task)
+
+					if dispatched {
+
+						r.EventBus.Publish(events.Event{
+
+							ID: uuid.NewString(),
+
+							CorrelationID: event.CorrelationID,
+
+							Time: time.Now(),
+
+							MissionID: event.MissionID,
+
+							Type: events.AgentAssigned,
+
+							Source: "runtime",
+
+							Payload: task,
+						})
+					}
+				}
+			}
+
 			r.EventBus.Publish(events.Event{
 				ID:            uuid.NewString(),
 				CorrelationID: event.CorrelationID,

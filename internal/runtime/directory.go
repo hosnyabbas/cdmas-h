@@ -32,3 +32,21 @@ func (d *Directory) Count() int {
 
 	return len(d.agents)
 }
+
+func (d *Directory) FindByDomain(domain string) []*Agent {
+
+	agents := make([]*Agent, 0)
+
+	for _, agent := range d.agents {
+
+		if agent.Domain == domain {
+
+			agents = append(
+				agents,
+				agent,
+			)
+		}
+	}
+
+	return agents
+}

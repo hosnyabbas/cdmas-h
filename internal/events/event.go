@@ -17,7 +17,11 @@ const (
 
 	CoordinatorChanged EventType = "CoordinatorChanged"
 
+	AgentCreated EventType = "AgentCreated"
+
 	AgentAssigned EventType = "AgentAssigned"
+
+	AgentStateChanged EventType = "AgentStateChanged"
 
 	AgentRemoved EventType = "AgentRemoved"
 
@@ -31,47 +35,44 @@ const (
 
 	BlockchainApproved EventType = "BlockchainApproved"
 
-	BlockchainRejected EventType = "BlockchainRejected"
+	BlockchainRejected           EventType = "BlockchainRejected"
 	BlockchainTransactionCreated EventType = "BlockchainTransactionCreated"
 
 	MissionCreated EventType = "MissionCreated"
 
 	MissionCompleted EventType = "MissionCompleted"
 
-
 	// Situation lifecycle events.
-SituationCreated EventType = "SituationCreated"
+	SituationCreated EventType = "SituationCreated"
 
-SituationUpdated EventType = "SituationUpdated"
+	SituationUpdated EventType = "SituationUpdated"
 
-SituationResolved EventType = "SituationResolved"
+	SituationResolved EventType = "SituationResolved"
 	// -----------------------------------------------------------------------------
-// Operational Events (Environment)
-// -----------------------------------------------------------------------------
+	// Operational Events (Environment)
+	// -----------------------------------------------------------------------------
 
-ExplosionDetected EventType = "ExplosionDetected"
+	ExplosionDetected EventType = "ExplosionDetected"
 
-FireDetected EventType = "FireDetected"
+	FireDetected EventType = "FireDetected"
 
-FloodDetected EventType = "FloodDetected"
+	FloodDetected EventType = "FloodDetected"
 
-PowerOutageDetected EventType = "PowerOutageDetected"
+	PowerOutageDetected EventType = "PowerOutageDetected"
 
-WaterLeakDetected EventType = "WaterLeakDetected"
+	WaterLeakDetected EventType = "WaterLeakDetected"
 
-CyberAttackDetected EventType = "CyberAttackDetected"
+	CyberAttackDetected EventType = "CyberAttackDetected"
 
-RoadBlocked EventType = "RoadBlocked"
+	RoadBlocked EventType = "RoadBlocked"
 
-TrafficCongestionDetected EventType = "TrafficCongestionDetected"
+	TrafficCongestionDetected EventType = "TrafficCongestionDetected"
 
-HospitalOverloaded EventType = "HospitalOverloaded"
+	HospitalOverloaded EventType = "HospitalOverloaded"
 
-ResourceShortage EventType = "ResourceShortage"
+	ResourceShortage EventType = "ResourceShortage"
 
-OrganizationProposalGenerated EventType = "OrganizationProposalGenerated"
-
-
+	OrganizationProposalGenerated EventType = "OrganizationProposalGenerated"
 )
 
 type Event struct {

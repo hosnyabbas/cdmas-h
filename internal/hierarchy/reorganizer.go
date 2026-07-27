@@ -80,8 +80,8 @@ func ApplyReorganization(
 			for _, agent := range agents {
 
 				node.Agents = append(node.Agents, AgentNode{
-    Agent: agent,
-})
+					Agent: agent,
+				})
 			}
 		}
 
@@ -89,13 +89,37 @@ func ApplyReorganization(
 			h.Nodes,
 			node,
 		)
+
+		bus.Publish(events.Event{
+
+			ID: uuid.New().String(),
+
+			Time: time.Now(),
+
+			Type: events.DomainActivated,
+
+			Source: "HierarchyEngine",
+
+			MissionID: missionID,
+
+			Payload: events.DomainPayload{
+				Domain: domain,
+			},
+		})
+
 	}
 
 	// Update coordinator if changed
 	for i := range h.Nodes {
 
 		if h.Nodes[i].Domain == intent.Coordinator {
+
 			h.Nodes[i].Coordinator = true
+
+		} else {
+
+			h.Nodes[i].Coordinator = false
+
 		}
 	}
 

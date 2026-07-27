@@ -14,6 +14,8 @@ type Runtime struct {
 	Builder *situation.Builder
 
 	State *State
+
+	Dispatcher *Dispatcher
 }
 
 func New() *Runtime {
@@ -28,4 +30,13 @@ func New() *Runtime {
 
 		State: &State{},
 	}
+}
+
+func (r *Runtime) AttachDirectory(
+	directory *Directory,
+) {
+
+	r.Dispatcher = NewDispatcher(
+		directory,
+	)
 }

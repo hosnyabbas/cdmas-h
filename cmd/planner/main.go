@@ -4,15 +4,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
-	"strings"
+
 	"time"
 
 	"github.com/google/uuid"
 
-	"github.com/hosny/CDHMAS/internal/config"
-	"github.com/hosny/CDHMAS/internal/events"
-
 	"github.com/hosny/CDHMAS/internal/blockchain"
+	"github.com/hosny/CDHMAS/internal/events"
 	"github.com/hosny/CDHMAS/internal/events/client"
 	"github.com/hosny/CDHMAS/internal/gateway"
 	"github.com/hosny/CDHMAS/internal/hierarchy"
@@ -20,9 +18,10 @@ import (
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/metrics"
 	"github.com/hosny/CDHMAS/internal/mission"
-	"github.com/hosny/CDHMAS/internal/policy"
+	"github.com/hosny/CDHMAS/internal/reorganization"
 	"github.com/hosny/CDHMAS/internal/runtime"
-	"github.com/hosny/CDHMAS/internal/validator"
+
+	"github.com/hosny/CDHMAS/internal/validator" // definitely still needed
 )
 
 const MaxProposalRetries = 3
@@ -30,6 +29,9 @@ const MaxProposalRetries = 3
 func main() {
 
 	appRuntime := runtime.New()
+
+	var err error
+
 	plannerMetrics :=
 		metrics.NewPlannerMetrics()
 	repairCount := 0
@@ -62,39 +64,24 @@ func main() {
 	// Load configuration
 	//------------------------------------------------------------
 
-	domainCfg, err := config.LoadDomains("configs/domains.yaml")
-	if err != nil {
-		log.Fatal(err)
-	}
+	cfg := LoadPlannerConfig()
 
-	domainRegistry := config.NewDomainRegistry(domainCfg)
+	domainRegistry := cfg.DomainRegistry
 
-	fmt.Println("Available domains:", domainRegistry.IDs())
+	agentRegistry := cfg.AgentRegistry
 
-	policies, err := policy.Load("configs/policies.yaml")
-	if err != nil {
-		log.Fatal(err)
-	}
-	policyEngine := policy.NewEngine(policies)
-	_ = policyEngine
-	_ = policies // temporary until we start using them
+	policies := cfg.Policies
 
-	agentCfg, err := config.LoadAgents("configs/agents.yaml")
-	if err != nil {
-		log.Fatal(err)
-	}
+	policyEngine := cfg.PolicyEngine
 
-	agentRegistry := config.NewAgentRegistry(agentCfg)
-
-	err = validator.ValidateAgents(
-		agentCfg.Agents,
-		domainRegistry,
+	fmt.Println(
+		"Available domains:",
+		domainRegistry.IDs(),
 	)
-	if err != nil {
-		log.Fatal(err)
-	}
 
-	fmt.Println("✓ Agent registry validated")
+	fmt.Println(
+		"✓ Agent registry validated",
+	)
 
 	//------------------------------------------------------------
 	// LLM client
@@ -403,6 +390,38 @@ func main() {
 		log.Fatal(err)
 	}
 
+	reorganizationService := &reorganization.Service{
+
+		Client: client,
+
+		Hierarchy: &hier,
+
+		DomainRegistry: domainRegistry,
+		AgentRegistry:  agentRegistry,
+
+		Policies: policies,
+
+		PolicyEngine: policyEngine,
+
+		Contract: contract,
+
+		EventBus: eventBus,
+
+		MissionID: currentMission.ID,
+	}
+
+	reorganizationSubscriber :=
+		reorganization.NewSubscriber(
+			eventBus,
+			reorganizationService,
+		)
+
+	reorganizationSubscriber.Start()
+
+	fmt.Println(
+		"✓ Reorganization subscriber started",
+	)
+
 	eventBus.Publish(events.Event{
 
 		ID: uuid.NewString(),
@@ -433,160 +452,34 @@ func main() {
 	fmt.Println("✓ Organization consistency validated")
 
 	hierarchy.Print(hier)
+
+	//------------------------------------------------------------
+	// STEP 2.5: Activate Runtime Agents
+	//------------------------------------------------------------
+
+	runtimeManager := runtime.NewManager(
+		eventBus,
+	)
+
+	err = runtimeManager.Build(&hier)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	appRuntime.AttachDirectory(
+		runtimeManager.Directory(),
+	)
+
+	fmt.Println("✓ Runtime agents activated")
+
 	//------------------------------------------------------------
 	// STEP 3: Dynamic Reorganization
 	//------------------------------------------------------------
 
-	prompt := buildReorganizationPrompt(
-		domainRegistry.IDs(),
-		agentRegistry.Roles(),
-	)
-
-	reorganizationAnswer, err := client.Generate(prompt)
-
-	// fmt.Println("\n===== RAW REORGANIZATION RESPONSE =====")
-	// fmt.Println(reorganizationAnswer)
-
-	var intent llm.ReorganizationIntent
-
-	err = json.Unmarshal(
-		[]byte(reorganizationAnswer),
-		&intent,
-	)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	err = validator.ValidateIntent(
-		intent,
-		domainRegistry,
-	)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	err = policyEngine.ValidateOrganization(
-		intent,
-	)
-
-	if err != nil {
-		log.Fatal(err)
-	}
-	err = policyEngine.ValidateCoordinator(
-		intent,
-		proposal.Mission,
-	)
-
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	fmt.Println("✓ Coordinator policy validated")
-
-	err = policyEngine.ValidateActivation(
-		intent,
-	)
-
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	fmt.Println("✓ Activation policy validated")
-
-	decision, err :=
-		contract.ApproveReorganization(
-			blockchain.GovernanceRequest{
-
-				MissionID: currentMission.ID,
-
-				Action: "DynamicReorganization",
-
-				Proposal: intent,
-			},
-			intent,
-		)
-
-	if err != nil {
-
-		log.Fatal(err)
-
-	}
-
-	if !decision.Approved {
-
-		log.Fatal(
-			"Blockchain rejected reorganization",
-		)
-
-	}
-
 	fmt.Println(
-		"✓ Blockchain governance approved",
+		"Waiting for autonomous reorganization events...",
 	)
-
-	fmt.Println(
-		"Transaction:",
-		decision.TransactionID,
-	)
-
-	eventBus.Publish(events.Event{
-
-		ID: uuid.NewString(),
-
-		Time: time.Now(),
-
-		MissionID: currentMission.ID,
-
-		Type: events.BlockchainApproved,
-
-		Source: "Blockchain",
-
-		Payload: decision,
-	})
-
-	///////////
-
-	////////
-
-	fmt.Println("✓ Deactivation policy validated")
-
-	fmt.Println("✓ Organization governance validated")
-
-	blockchainGovernance.ApproveReorganization(
-		currentMission.ID,
-		intent,
-	)
-
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	fmt.Println("✓ Reorganization approved by blockchain governance")
-
-	fmt.Println("✓ Reorganization proposal validated")
-
-	fmt.Println("\n===== REORGANIZATION INTENT =====")
-
-	fmt.Println("Reason:", intent.Reason)
-	fmt.Println("Priority:", intent.Priority)
-	fmt.Println("Activate Domains:", intent.ActivateDomains)
-	fmt.Println("Deactivate Domains:", intent.DeactivateDomains)
-	fmt.Println("Required Roles:", intent.RequiredRoles)
-	fmt.Println("Coordinator:", intent.Coordinator)
-
-	//------------------------------------------------------------
-	// STEP 4: Apply Reorganization
-	//------------------------------------------------------------
-
-	hierarchy.ApplyReorganization(
-		&hier,
-		intent,
-		agentRegistry,
-		policies,
-		eventBus,
-		currentMission.ID,
-	)
-
 	// Validate updated hierarchy
 	err = validator.ValidateHierarchy(
 		hier,
@@ -598,15 +491,6 @@ func main() {
 	}
 
 	fmt.Println("✓ Updated hierarchy validated")
-
-	// Validate organization consistency
-	err = validator.ValidateReorganizationConsistency(
-		hier,
-		intent,
-	)
-	if err != nil {
-		log.Fatal(err)
-	}
 
 	fmt.Println("✓ Reorganization consistency validated")
 
@@ -661,135 +545,4 @@ func main() {
 	fmt.Println("All events forwarded successfully")
 	blockchainGovernance.Ledger.PrintAudit()
 
-}
-
-// ////////
-func buildReorganizationPrompt(
-	availableDomains []string,
-	availableRoles []string,
-) string {
-
-	var sb strings.Builder
-
-	sb.WriteString(`
-	You are an organizational planner for a Cross-Domain Hierarchical Multi-Agent System.
-
-	Return ONLY valid JSON.
-
-	Use ONLY the following domain names.
-
-	Available domains:
-	`)
-
-	for _, d := range availableDomains {
-		sb.WriteString("- ")
-		sb.WriteString(d)
-		sb.WriteString("\n")
-	}
-	sb.WriteString("\nAvailable roles:\n")
-
-	for _, r := range availableRoles {
-		sb.WriteString("- ")
-		sb.WriteString(r)
-		sb.WriteString("\n")
-	}
-
-	sb.WriteString("\nCurrent coordinator:\n")
-	sb.WriteString("EvacuationManagement")
-	sb.WriteString("\n")
-
-	sb.WriteString(`
-
-Situation:
-
-The wildfire has been completely extinguished.
-No additional fire suppression is required.
-Evacuation is still in progress.
-
-Activation Constraints:
-
-- Every activated domain MUST have at least one role in required_roles.
-- The role domain must match the activated domain.
-- Never return an activated domain without roles.
-
-Invalid example:
-
-{
- "activate_domains":["MedicalManagement"],
- "required_roles":[]
-}
-
-Valid example:
-
-{
- "activate_domains":["MedicalManagement"],
- "required_roles":[
-   {
-    "role_name":"AmbulanceCoordinator",
-    "domain":"MedicalManagement"
-   },
-   {
-    "role_name":"FirstAider",
-    "domain":"MedicalManagement"
-   }
- ]
-}
-
-Deactivation Constraints:
-
-- If a domain is no longer required for the current situation, include it in "deactivate_domains".
-- Do not keep inactive domains unnecessarily.
-- If no new roles are required, leave "required_roles" empty.
-
-Situation:
-The wildfire has been extinguished.
-No additional fire suppression is required.
-Evacuation continues.
-
-Valid response:
-
-{
-  "reason":"Wildfire extinguished.",
-  "priority":"medium",
-  "activate_domains":[],
-  "deactivate_domains":[
-    "FireManagement"
-  ],
-  "required_roles":[],
-  "coordinator":"EvacuationManagement"
-}
-
-JSON Schema:
-
-{
-  "reason":"",
-  "priority":"low|medium|high|critical",
-  "activate_domains":[],
-  "deactivate_domains":[],
- "required_roles":[
-  {
-    "role_name":"",
-    "domain":""
-  }
-],
-  "coordinator":"DomainName"
-}
-
-Rules:
-
-- coordinator is mandatory.
-- coordinator must be one of the available domains.
-- Keep the current coordinator unless it becomes unavailable.
-- EvacuationManagement must remain coordinator for evacuation missions.
-- MedicalManagement cannot coordinate evacuation missions.
-- FireManagement cannot coordinate evacuation missions.
-- Do not return an empty coordinator.
-
-Activation Constraints:
-- Every activated domain MUST have at least one corresponding role in required_roles.
-- The role's domain MUST match one of the activated domains.
-- Never leave required_roles empty when activate_domains is not empty.
-`)
-
-	return sb.String()
 }

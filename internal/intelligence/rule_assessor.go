@@ -22,9 +22,9 @@ func (r *RuleAssessor) Assess(e events.Event) AssessmentResult {
 		result.Action = Escalate
 		result.Reason = "Explosion may affect multiple domains."
 		result.AffectedDomains = []string{
-			"EmergencyManagement",
-			"HealthcareManagement",
-			"TransportationManagement",
+			"FireManagement",
+			"MedicalManagement",
+			"TrafficManagement",
 		}
 
 	case events.FireDetected:
