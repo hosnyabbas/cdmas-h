@@ -10,7 +10,7 @@ type BaseAgent struct {
 	name   string
 	role   string
 	domain string
-
+capabilities []Capability
 	state State
 
 	tasks chan Task
@@ -32,7 +32,11 @@ func NewBaseAgent(
 		name: name,
 		role: role,
 		domain: domain,
-
+capabilities: []Capability{
+    {
+        Name: role,
+    },
+},
 		state: Idle,
 
 		tasks: make(chan Task, 10),
@@ -119,4 +123,12 @@ func (a *BaseAgent) SetState(state State) {
 	defer a.mutex.Unlock()
 
 	a.state = state
+}
+
+func (a *BaseAgent) Capabilities() []Capability {
+
+	a.mutex.RLock()
+	defer a.mutex.RUnlock()
+
+	return a.capabilities
 }

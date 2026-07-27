@@ -56,22 +56,7 @@ func (r *Runtime) Process(event events.Event) {
 
 					if dispatched {
 
-						r.EventBus.Publish(events.Event{
-
-							ID: uuid.NewString(),
-
-							CorrelationID: event.CorrelationID,
-
-							Time: time.Now(),
-
-							MissionID: event.MissionID,
-
-							Type: events.AgentAssigned,
-
-							Source: "runtime",
-
-							Payload: task,
-						})
+						
 					}
 				}
 			}

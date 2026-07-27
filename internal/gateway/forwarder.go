@@ -1,65 +1,46 @@
 package gateway
 
 import (
-	"sync"
+    "log"
+    "sync"
 
-	"github.com/hosny/CDHMAS/internal/events"
-	"github.com/hosny/CDHMAS/internal/events/client"
+    "github.com/hosny/CDHMAS/internal/events"
+    "github.com/hosny/CDHMAS/internal/events/client"
 )
 
 type Forwarder struct {
-	wg sync.WaitGroup
+    wg sync.WaitGroup
 }
 
 func StartForwarder(
-	bus *events.Bus,
-	publisher *client.HTTPPublisher,
+    bus *events.Bus,
+    publisher *client.HTTPPublisher,
 ) *Forwarder {
 
-	f := &Forwarder{}
+    f := &Forwarder{}
 
-	ch := bus.Subscribe()
+    ch := bus.Subscribe()
 
-	go func() {
+    go func() {
+        for event := range ch {
 
-		for event := range ch {
+            log.Println("FORWARDER:", event.Type)
 
-			f.wg.Add(1)
+            f.wg.Add(1)
 
-			go func(e events.Event) {
+            go func(e events.Event) {
+                defer f.wg.Done()
 
-				defer f.wg.Done()
+                if err := publisher.Publish(e); err != nil {
+                    log.Println("FORWARD ERROR:", err)
+                }
+            }(event)
+        }
+    }()
 
-				println(
-					"FORWARDER START:",
-					string(e.Type),
-				)
-
-				err := publisher.Publish(e)
-
-				if err != nil {
-					println(
-						"FORWARD ERROR:",
-						err.Error(),
-					)
-				}
-
-				println(
-					"FORWARDER DONE:",
-					string(e.Type),
-				)
-
-			}(event)
-
-		}
-
-	}()
-
-	return f
+    return f
 }
 
 func (f *Forwarder) Wait() {
-
-	f.wg.Wait()
-
+    f.wg.Wait()
 }

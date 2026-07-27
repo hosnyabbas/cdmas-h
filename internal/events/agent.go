@@ -18,3 +18,14 @@ type AgentStatePayload struct {
 
 	Current string `json:"current"`
 }
+
+type AgentAssignmentPayload struct {
+
+        AgentID string `json:"agent_id"`
+
+        Domain string `json:"domain"`
+
+        Role string `json:"role"`
+
+        Task string `json:"task"`
+}

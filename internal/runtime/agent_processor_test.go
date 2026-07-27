@@ -6,6 +6,7 @@ import (
 	agentpkg "github.com/hosny/CDHMAS/internal/agent"
 	"github.com/hosny/CDHMAS/internal/events"
 	"github.com/hosny/CDHMAS/internal/runtime"
+	"github.com/hosny/CDHMAS/internal/execution"
 )
 
 func TestAgentExecution(t *testing.T) {
@@ -28,16 +29,25 @@ func TestAgentExecution(t *testing.T) {
 	}
 
 	agent.Mailbox.Push(
-		runtime.Message{
-			Type: runtime.CommandMessage,
+    runtime.Message{
+        Type: runtime.CommandMessage,
 
-			Payload: runtime.Task{
-				Description: "Assess explosion impact",
-			},
-		},
-	)
+        Payload: runtime.Task{
+            Description: "Assess explosion impact",
+            Role:        "IncidentResponder",
+        },
+    },
+)
 
-	processor := runtime.NewAgentProcessor(bus)
+	registry := execution.NewRegistry()
+registry.Register(
+    "IncidentResponder",
+    &execution.SimulatedExecutor{},
+)
+processor := runtime.NewAgentProcessor(
+    bus,
+    registry,
+)
 
 	processor.Process(agent)
 

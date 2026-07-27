@@ -237,14 +237,16 @@ if err != nil {
 	// STEP 2.5: Activate Runtime Agents
 	//------------------------------------------------------------
 
-	appRuntime, _, err = BuildPlannerRuntime(
-        hier,
+	_, err = BuildPlannerRuntime(
+    appRuntime,
+    hier,
+    currentMission.ID,
 )
 if err != nil {
-        log.Fatal(err)
+    log.Fatal(err)
 }
 
-eventBus = appRuntime.EventBus
+
 
 	fmt.Println("✓ Runtime agents activated")
 

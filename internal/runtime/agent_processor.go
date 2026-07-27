@@ -1,24 +1,27 @@
 package runtime
 
 import (
-	"time"
-
-	"github.com/google/uuid"
-agentpkg "github.com/hosny/CDHMAS/internal/agent"
+	
+    "github.com/hosny/CDHMAS/internal/execution"
+	agentpkg "github.com/hosny/CDHMAS/internal/agent"
 	"github.com/hosny/CDHMAS/internal/events"
 )
 
 type AgentProcessor struct {
-	EventBus *events.Bus
+    EventBus *events.Bus
+
+    Registry *execution.Registry
 }
 
 func NewAgentProcessor(
-	bus *events.Bus,
+    bus *events.Bus,
+    registry *execution.Registry,
 ) *AgentProcessor {
 
-	return &AgentProcessor{
-		EventBus: bus,
-	}
+    return &AgentProcessor{
+        EventBus: bus,
+        Registry: registry,
+    }
 }
 
 func (p *AgentProcessor) Process(
@@ -43,32 +46,45 @@ func (p *AgentProcessor) Process(
 	}
 
 	// Simulated execution
-	time.Sleep(100 * time.Millisecond)
+	executionTask := agentpkg.Task{
+    ID: task.ID,
 
-	agent.ChangeState(
+    Name: task.Role,
+
+    Description: task.Description,
+
+    CreatedBy: "runtime",
+}
+
+executor, ok := p.Registry.Get(task.Role)
+
+if !ok {
+
+    agent.ChangeState(
+        agentpkg.Failed,
+        p.EventBus,
+    )
+
+    return
+}
+
+if err := executor.Execute(executionTask); err != nil {
+
+    agent.ChangeState(
+        agentpkg.Failed,
+        p.EventBus,
+    )
+
+    return
+}
+
+agent.ChangeState(
     agentpkg.Completed,
     p.EventBus,
 )
-
+////////////////////////////////////////////////
 	if p.EventBus != nil {
 
-		p.EventBus.Publish(events.Event{
-
-			ID: uuid.NewString(),
-
-			Time: time.Now(),
-
-			Type: events.AgentStateChanged,
-
-			Source: "AgentProcessor",
-
-			Payload: events.AgentStatePayload{
-
-				AgentID: agent.ID(),
-
-				Previous: string(agentpkg.Running),
-Current: string(agentpkg.Completed),
-			},
-		})
+		
 	}
 }

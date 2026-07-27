@@ -13,7 +13,7 @@ type Agent interface {
 	State() State
 
 	SetState(State)
-
+Capabilities() []Capability
 	Start()
 
 	Stop()

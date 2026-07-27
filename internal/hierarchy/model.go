@@ -3,29 +3,29 @@ package hierarchy
 import "github.com/hosny/CDHMAS/internal/config"
 
 type AgentNode struct {
-    config.Agent
+	config.Agent
 
-    Parent string
+	Parent string `json:"parent"`
 
-    Children []string
+	Children []string `json:"children"`
 
-    Level int
+	Level int `json:"level"`
 
-    Authority int
+	Authority int `json:"authority"`
 }
 
 type Node struct {
-    Domain      string
+	Domain string `json:"domain"`
 
-    Coordinator bool
+	Coordinator bool `json:"coordinator"`
 
-    Agents      []AgentNode
+	Agents []AgentNode `json:"agents"`
 }
 
 type Hierarchy struct {
-    Mission string
+	Mission string `json:"mission"`
 
-    RootDomain string
+	RootDomain string `json:"rootDomain"`
 
-    Nodes []Node
+	Nodes []Node `json:"nodes"`
 }

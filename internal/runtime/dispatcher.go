@@ -38,29 +38,57 @@ func (d *Dispatcher) Dispatch(
 		return false
 	}
 
-	runtimeAgent, ok := agents[0].(MailboxAgent)
+	for _, candidate := range agents {
 
-	if !ok {
-		return false
+		if !hasCapability(candidate, task.Role) {
+	continue
+}
+
+if candidate.State() != agentpkg.Idle {
+	continue
+}
+
+		runtimeAgent, ok := candidate.(MailboxAgent)
+
+		if !ok {
+			continue
+		}
+
+		runtimeAgent.GetMailbox().Push(
+			Message{
+				ID: uuid.NewString(),
+
+				MissionID: task.MissionID,
+
+				From: "Runtime",
+
+				To: runtimeAgent.ID(),
+
+				Type: CommandMessage,
+
+				Payload: task,
+
+				Time: time.Now(),
+			},
+		)
+
+		return true
 	}
 
-	runtimeAgent.GetMailbox().Push(
-		Message{
-			ID: uuid.NewString(),
+	return false
+}
 
-			MissionID: task.MissionID,
+func hasCapability(
+	a agentpkg.Agent,
+	required string,
+) bool {
 
-			From: "Runtime",
+	for _, capability := range a.Capabilities() {
 
-			To: runtimeAgent.ID(),
+		if capability.Name == required {
+			return true
+		}
+	}
 
-			Type: CommandMessage,
-
-			Payload: task,
-
-			Time: time.Now(),
-		},
-	)
-
-	return true
+	return false
 }

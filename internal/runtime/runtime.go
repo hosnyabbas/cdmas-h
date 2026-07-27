@@ -32,6 +32,23 @@ func New() *Runtime {
 	}
 }
 
+func NewWithBus(
+        bus *events.Bus,
+) *Runtime {
+
+        return &Runtime{
+
+                EventBus: bus,
+
+                Assessor: intelligence.NewRuleAssessor(),
+
+                Builder: situation.NewBuilder(),
+
+                State: &State{},
+        }
+}
+
+
 func (r *Runtime) AttachDirectory(
 	directory *Directory,
 ) {

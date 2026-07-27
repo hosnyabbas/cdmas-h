@@ -61,7 +61,9 @@ ws.onmessage = function (message) {
     const event =
         JSON.parse(message.data);
 
-    console.log(event);
+    console.log(
+    JSON.stringify(event, null, 2)
+);
 
     status.innerHTML =
         "Last Event: " + event.type;

@@ -1,26 +1,26 @@
+
 package main
 
 import (
-	"github.com/hosny/CDHMAS/internal/hierarchy"
-	"github.com/hosny/CDHMAS/internal/runtime"
+    "github.com/hosny/CDHMAS/internal/hierarchy"
+    "github.com/hosny/CDHMAS/internal/runtime"
 )
 
 func BuildPlannerRuntime(
-	hier hierarchy.Hierarchy,
-) (*runtime.Runtime, *runtime.Manager, error) {
+    rt *runtime.Runtime,
+    hier hierarchy.Hierarchy,
+    missionID string,
+) (*runtime.Manager, error) {
 
-	appRuntime := runtime.New()
+    manager := runtime.NewManager(rt.EventBus)
 
-	manager := runtime.NewManager(appRuntime.EventBus)
+    if err := manager.Build(&hier, missionID); err != nil {
+        return nil, err
+    }
 
-	err := manager.Build(&hier)
-	if err != nil {
-		return nil, nil, err
-	}
+    rt.AttachDirectory(
+        manager.Directory(),
+    )
 
-	appRuntime.AttachDirectory(
-		manager.Directory(),
-	)
-
-	return appRuntime, manager, nil
+    return manager, nil
 }
