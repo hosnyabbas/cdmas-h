@@ -1,26 +1,20 @@
 package main
 
 import (
-	"encoding/json"
+	
 	"fmt"
 	"log"
 
 	"time"
-
 	"github.com/google/uuid"
 
-	"github.com/hosny/CDHMAS/internal/blockchain"
 	"github.com/hosny/CDHMAS/internal/events"
-	"github.com/hosny/CDHMAS/internal/events/client"
-	"github.com/hosny/CDHMAS/internal/gateway"
+	
 	"github.com/hosny/CDHMAS/internal/hierarchy"
 	"github.com/hosny/CDHMAS/internal/intelligence"
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/metrics"
-	"github.com/hosny/CDHMAS/internal/mission"
-	"github.com/hosny/CDHMAS/internal/reorganization"
-	"github.com/hosny/CDHMAS/internal/runtime"
-
+	
 	"github.com/hosny/CDHMAS/internal/validator" // definitely still needed
 )
 
@@ -28,67 +22,36 @@ const MaxProposalRetries = 3
 
 func main() {
 
-	appRuntime := runtime.New()
+	infra,
+forwarder := BuildInfrastructure()
 
-	var err error
+appRuntime := infra.Runtime
 
-	plannerMetrics :=
-		metrics.NewPlannerMetrics()
-	repairCount := 0
-	retryCount := 0
-	firstPass := false
+eventBus := infra.EventBus
 
-	plannerMetrics.RecordRequest()
+contract := infra.Contract
 
-	eventBus := appRuntime.EventBus
+missionManager := infra.MissionManager
 
-	ledger :=
-		blockchain.NewLedger()
+blockchainGovernance := infra.Governance
 
-	contract :=
-		blockchain.NewOrganizationContract(
-			ledger,
-		)
+plannerMetrics := metrics.NewPlannerMetrics()
 
-	missionManager := mission.NewManager()
+plannerMetrics.RecordRequest()
 
-	visualizerPublisher := client.NewHTTPPublisher(
-		"http://localhost:8080/publish",
-	)
+repairCount := 0
+retryCount := 0
+firstPass := false
 
-	forwarder := gateway.StartForwarder(
-		eventBus,
-		visualizerPublisher,
-	)
-	//------------------------------------------------------------
-	// Load configuration
-	//------------------------------------------------------------
+cfg := LoadPlannerConfig()
 
-	cfg := LoadPlannerConfig()
+domainRegistry := cfg.DomainRegistry
+agentRegistry := cfg.AgentRegistry
+policies := cfg.Policies
+policyEngine := cfg.PolicyEngine
 
-	domainRegistry := cfg.DomainRegistry
+client := llm.NewOllamaClient()
 
-	agentRegistry := cfg.AgentRegistry
-
-	policies := cfg.Policies
-
-	policyEngine := cfg.PolicyEngine
-
-	fmt.Println(
-		"Available domains:",
-		domainRegistry.IDs(),
-	)
-
-	fmt.Println(
-		"✓ Agent registry validated",
-	)
-
-	//------------------------------------------------------------
-	// LLM client
-	//------------------------------------------------------------
-
-	client := llm.NewOllamaClient()
-	blockchainGovernance := blockchain.NewSimulator()
 	//------------------------------------------------------------
 	// Autonomous Event-Driven Organization Intelligence
 	//------------------------------------------------------------
@@ -116,189 +79,39 @@ func main() {
 	// STEP 1: Initial Organization Generation
 	//------------------------------------------------------------
 
-	timer := metrics.NewTimer()
+	
+////////////////////////////////////////////////////////////////////////
+timer := metrics.NewTimer()
 
-	fmt.Println("Waiting LLM Proposal.....")
+fmt.Println("Waiting LLM Proposal.....")
 
-	missionPrompt := llm.BuildMissionPrompt(
-		domainRegistry.IDs(),
-		agentRegistry.Roles(),
+proposal,
+repairCount,
+retryCount,
+firstPass,
+err :=
+	GenerateOrganizationProposal(
+		client,
+		plannerMetrics,
+		domainRegistry,
+		agentRegistry,
 	)
 
-	var proposal llm.OrganizationProposal
+if err != nil {
+	log.Fatal(err)
+}
+//////////////////////////////////////////////////////
+	currentMission := CreateMissionAndApprove(
+	proposal,
+	missionManager,
+	blockchainGovernance,
+)
 
-	accepted := false
-	currentPrompt := missionPrompt
-	for attempt := 1; attempt <= MaxProposalRetries; attempt++ {
+fmt.Println(
+	"✓ Organization proposal approved by blockchain governance",
+)
 
-		fmt.Printf(
-			"\nLLM Proposal Attempt %d/%d\n",
-			attempt,
-			MaxProposalRetries,
-		)
-
-		organizationAnswer, err :=
-			client.Generate(
-				currentPrompt,
-			)
-
-		if err != nil {
-
-			log.Fatal(err)
-
-		}
-
-		err =
-			json.Unmarshal(
-				[]byte(organizationAnswer),
-				&proposal,
-			)
-
-		if err != nil {
-
-			fmt.Println(
-				"Invalid JSON returned by LLM",
-			)
-
-			continue
-
-		}
-
-		// Trusted Organization Intelligence Engine
-
-		validator.NormalizeRoles(
-			&proposal,
-			agentRegistry,
-		)
-
-		repairs :=
-			validator.RepairProposal(
-				&proposal,
-			)
-
-		if len(repairs) > 0 {
-
-			plannerMetrics.RecordRepair()
-
-			repairCount += len(repairs)
-
-		}
-
-		for _, r := range repairs {
-
-			fmt.Println(
-				"Repair:",
-				r,
-			)
-		}
-
-		///
-		err =
-			validator.ValidateProposal(
-				proposal,
-				domainRegistry,
-				agentRegistry,
-			)
-
-		if err == nil {
-
-			accepted = true
-
-			if attempt == 1 {
-
-				plannerMetrics.
-					RecordFirstPassAcceptance()
-
-				firstPass = true
-
-			}
-
-			break
-
-		}
-
-		validationErr, ok :=
-			err.(*validator.ValidationError)
-
-		if !ok {
-
-			log.Fatal(err)
-
-		}
-
-		if validationErr.HasClass(
-			validator.RetryLLM,
-		) {
-
-			fmt.Println(
-				"Proposal requires LLM retry",
-			)
-
-			plannerMetrics.RecordRetry()
-
-			retryCount++
-
-			var messages []string
-
-			for _, issue := range validationErr.Issues {
-
-				messages = append(
-					messages,
-					issue.Message,
-				)
-			}
-
-			currentPrompt =
-				llm.BuildRetryPrompt(
-					currentPrompt,
-					messages,
-				)
-
-			continue
-		}
-
-		fmt.Println(
-			"Proposal rejected",
-		)
-
-		log.Fatal(err)
-
-	}
-
-	if !accepted {
-
-		log.Fatal(
-			"maximum LLM proposal retries exceeded",
-		)
-
-	}
-
-	fmt.Println("✓ Organization proposal validated")
-
-	currentMission := missionManager.CreateMission(
-		proposal.Mission,
-		proposal.Priority,
-	)
-
-	blockchainGovernance.RegisterMission(
-		blockchain.MissionRecord{
-			MissionID:   currentMission.ID,
-			Description: currentMission.Description,
-			Priority:    currentMission.Priority,
-			CreatedAt:   time.Now(),
-		},
-	)
-
-	blockchainGovernance.ApproveOrganization(
-		currentMission.ID,
-		proposal,
-	)
-
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	fmt.Println("✓ Organization proposal approved by blockchain governance")
+///////////////////////////////////////////////////////////////////////
 	go func() {
 
 		time.Sleep(3 * time.Second)
@@ -367,61 +180,29 @@ func main() {
 		timer.Elapsed(),
 	)
 
-	//------------------------------------------------------------
-	// STEP 2: Build Initial Hierarchy
-	//------------------------------------------------------------
-
-	//------------------------------------------------------------
-	// STEP 2: Build Initial Hierarchy
-	//------------------------------------------------------------
-
-	hier := hierarchy.GenerateHierarchy(
-		proposal,
-		agentRegistry,
-	)
-
-	// Validate hierarchy structure
-	err = validator.ValidateHierarchy(
-		hier,
-		domainRegistry,
-		agentRegistry,
-	)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	reorganizationService := &reorganization.Service{
-
-		Client: client,
-
-		Hierarchy: &hier,
-
-		DomainRegistry: domainRegistry,
-		AgentRegistry:  agentRegistry,
-
-		Policies: policies,
-
-		PolicyEngine: policyEngine,
-
-		Contract: contract,
-
-		EventBus: eventBus,
-
-		MissionID: currentMission.ID,
-	}
-
-	reorganizationSubscriber :=
-		reorganization.NewSubscriber(
-			eventBus,
-			reorganizationService,
-		)
-
-	reorganizationSubscriber.Start()
-
-	fmt.Println(
-		"✓ Reorganization subscriber started",
-	)
-
+	
+/////////////////////////////////////////////////////////////////
+	hier, err := BuildHierarchy(
+	proposal,
+	domainRegistry,
+	agentRegistry,
+)
+if err != nil {
+	log.Fatal(err)
+}
+//////////////////////////////////////////////////////////////
+	SetupReorganization(
+	client,
+	hier,
+	domainRegistry,
+	agentRegistry,
+	policies,
+	policyEngine,
+	contract,
+	eventBus,
+	currentMission.ID,
+)
+////////////////////////////////////////////////////////////////
 	eventBus.Publish(events.Event{
 
 		ID: uuid.NewString(),
@@ -436,7 +217,7 @@ func main() {
 
 		Payload: hier,
 	})
-	fmt.Println("DEBUG: HierarchyCreated published")
+	
 
 	fmt.Println("✓ Initial hierarchy validated")
 
@@ -451,25 +232,19 @@ func main() {
 
 	fmt.Println("✓ Organization consistency validated")
 
-	hierarchy.Print(hier)
-
+	
 	//------------------------------------------------------------
 	// STEP 2.5: Activate Runtime Agents
 	//------------------------------------------------------------
 
-	runtimeManager := runtime.NewManager(
-		eventBus,
-	)
+	appRuntime, _, err = BuildPlannerRuntime(
+        hier,
+)
+if err != nil {
+        log.Fatal(err)
+}
 
-	err = runtimeManager.Build(&hier)
-
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	appRuntime.AttachDirectory(
-		runtimeManager.Directory(),
-	)
+eventBus = appRuntime.EventBus
 
 	fmt.Println("✓ Runtime agents activated")
 
