@@ -15,14 +15,14 @@ func TestExplosionCreatesSituation(t *testing.T) {
 	sub := rt.EventBus.Subscribe()
 
 	event := events.Event{
-		ID:          "evt-001",
-		MissionID:   "mission-001",
-		Time:        time.Now(),
-		Type:        events.ExplosionDetected,
-		Source:      "sensor",
+		ID:            "evt-001",
+		MissionID:     "mission-001",
+		Time:          time.Now(),
+		Type:          events.ExplosionDetected,
+		Source:        "sensor",
 		CorrelationID: "corr-001",
 		Payload: events.OperationalPayload{
-			Severity: "CRITICAL",
+			Severity:    "CRITICAL",
 			Description: "Explosion detected in industrial area",
 		},
 	}

@@ -115,5 +115,14 @@
     "repairs": 0,
     "retries": 0,
     "planning_time": "17.166525997s"
+  },
+  {
+    "timestamp": "2026-07-26T03:21:30+02:00",
+    "mission": "Detect wildfire and coordinate evacuation.",
+    "success": true,
+    "first_pass_accepted": true,
+    "repairs": 0,
+    "retries": 0,
+    "planning_time": "13.897396809s"
   }
 ]

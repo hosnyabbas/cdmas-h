@@ -79,10 +79,9 @@ func ApplyReorganization(
 
 			for _, agent := range agents {
 
-				node.Agents = append(
-					node.Agents,
-					agent,
-				)
+				node.Agents = append(node.Agents, AgentNode{
+    Agent: agent,
+})
 			}
 		}
 

@@ -24,11 +24,9 @@ func GenerateHierarchy(
 		agents := agentRegistry.FindByDomain(domain)
 
 		for _, agent := range agents {
-
-			node.Agents = append(
-				node.Agents,
-				agent,
-			)
+			node.Agents = append(node.Agents, AgentNode{
+				Agent: agent,
+			})
 		}
 
 		// Mark coordinator domain
