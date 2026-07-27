@@ -1,26 +1,30 @@
 package runtime
 
+import (
+	"github.com/hosny/CDHMAS/internal/agent"
+)
+
 type Directory struct {
-	agents map[string]*Agent
+	agents map[string]agent.Agent
 }
 
 func NewDirectory() *Directory {
 
 	return &Directory{
-		agents: make(map[string]*Agent),
+		agents: make(map[string]agent.Agent),
 	}
 }
 
-func (d *Directory) Register(agent *Agent) {
+func (d *Directory) Register(a agent.Agent) {
 
-	d.agents[agent.ID] = agent
+	d.agents[a.ID()] = a
 }
 
-func (d *Directory) Get(id string) (*Agent, bool) {
+func (d *Directory) Get(id string) (agent.Agent, bool) {
 
-	agent, ok := d.agents[id]
+	a, ok := d.agents[id]
 
-	return agent, ok
+	return a, ok
 }
 
 func (d *Directory) Remove(id string) {
@@ -33,20 +37,17 @@ func (d *Directory) Count() int {
 	return len(d.agents)
 }
 
-func (d *Directory) FindByDomain(domain string) []*Agent {
+func (d *Directory) FindByDomain(domain string) []agent.Agent {
 
-	agents := make([]*Agent, 0)
+	result := make([]agent.Agent, 0)
 
-	for _, agent := range d.agents {
+	for _, a := range d.agents {
 
-		if agent.Domain == domain {
+		if a.Domain() == domain {
 
-			agents = append(
-				agents,
-				agent,
-			)
+			result = append(result, a)
 		}
 	}
 
-	return agents
+	return result
 }

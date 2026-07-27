@@ -1,31 +1,13 @@
 package runtime
 
-type AgentStatus string
-
-const (
-	AgentInactive AgentStatus = "Inactive"
-	AgentIdle     AgentStatus = "Idle"
-	AgentBusy     AgentStatus = "Busy"
-	AgentWaiting  AgentStatus = "Waiting"
-	AgentRunning  AgentStatus = "Running"
-	AgentFailed   AgentStatus = "Failed"
-	AgentFinished AgentStatus = "Finished"
-)
+import "github.com/hosny/CDHMAS/internal/agent"
 
 type Agent struct {
-	ID string
-
-	Name string
-
-	Domain string
-
-	Role string
+	*agent.BaseAgent
 
 	Parent string
 
 	Children []string
-
-	Status AgentStatus
 
 	Mailbox *Mailbox
 
@@ -33,3 +15,9 @@ type Agent struct {
 
 	CurrentTask string
 }
+
+func (a *Agent) GetMailbox() *Mailbox {
+	return a.Mailbox
+}
+
+var _ agent.Agent = (*Agent)(nil)

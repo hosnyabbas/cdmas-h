@@ -4,7 +4,14 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+
+	agentpkg "github.com/hosny/CDHMAS/internal/agent"
 )
+
+type MailboxAgent interface {
+	agentpkg.Agent
+	GetMailbox() *Mailbox
+}
 
 type Dispatcher struct {
 	directory *Directory
@@ -23,27 +30,29 @@ func (d *Dispatcher) Dispatch(
 	task Task,
 ) bool {
 
-	agents :=
-		d.directory.FindByDomain(
-			task.Domain,
-		)
+	agents := d.directory.FindByDomain(
+		task.Domain,
+	)
 
 	if len(agents) == 0 {
 		return false
 	}
 
-	agent := agents[0]
+	runtimeAgent, ok := agents[0].(MailboxAgent)
 
-	agent.Mailbox.Push(
+	if !ok {
+		return false
+	}
+
+	runtimeAgent.GetMailbox().Push(
 		Message{
-
 			ID: uuid.NewString(),
 
 			MissionID: task.MissionID,
 
 			From: "Runtime",
 
-			To: agent.ID,
+			To: runtimeAgent.ID(),
 
 			Type: CommandMessage,
 

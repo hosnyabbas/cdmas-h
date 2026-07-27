@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"github.com/google/uuid"
 	"time"
-
+    agentpkg "github.com/hosny/CDHMAS/internal/agent"
 	"github.com/hosny/CDHMAS/internal/events"
 	"github.com/hosny/CDHMAS/internal/hierarchy"
 )
@@ -38,24 +38,23 @@ func (m *Manager) Build(
 
 		for _, cfg := range node.Agents {
 
-			agent := &Agent{
+			runtimeAgent := &Agent{
 
-				ID: cfg.ID,
+        BaseAgent: agentpkg.NewBaseAgent(
+                cfg.ID,
+                cfg.Name,
+                cfg.Role,
+                node.Domain,
+        ),
 
-				Name: cfg.Name,
+        Mailbox: NewMailbox(),
 
-				Domain: node.Domain,
+        Knowledge: make(map[string]any),
+}
 
-				Role: cfg.Role,
+            runtimeAgent.Start()
 
-				Status: AgentIdle,
-
-				Mailbox: NewMailbox(),
-
-				Knowledge: make(map[string]any),
-			}
-
-			m.directory.Register(agent)
+m.directory.Register(runtimeAgent)
 
 			if m.EventBus != nil {
 
@@ -71,13 +70,10 @@ func (m *Manager) Build(
 
 					Payload: events.AgentCreatedPayload{
 
-						AgentID: agent.ID,
-
-						Name: agent.Name,
-
-						Domain: agent.Domain,
-
-						Role: agent.Role,
+						AgentID: runtimeAgent.ID(),
+Name:    runtimeAgent.Name(),
+Domain:  runtimeAgent.Domain(),
+Role:    runtimeAgent.Role(),
 					},
 				})
 			}

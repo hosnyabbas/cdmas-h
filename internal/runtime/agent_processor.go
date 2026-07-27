@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-
+agentpkg "github.com/hosny/CDHMAS/internal/agent"
 	"github.com/hosny/CDHMAS/internal/events"
 )
 
@@ -32,27 +32,23 @@ func (p *AgentProcessor) Process(
 	}
 
 	agent.ChangeState(
-		AgentRunning,
-		p.EventBus,
-	)
+    agentpkg.Running,
+    p.EventBus,
+)
 
 	task, ok := msg.Payload.(Task)
 
 	if ok {
-
-		agent.CurrentTask =
-			task.Description
+		agent.CurrentTask = task.Description
 	}
 
 	// Simulated execution
-	time.Sleep(
-		100 * time.Millisecond,
-	)
+	time.Sleep(100 * time.Millisecond)
 
 	agent.ChangeState(
-		AgentFinished,
-		p.EventBus,
-	)
+    agentpkg.Completed,
+    p.EventBus,
+)
 
 	if p.EventBus != nil {
 
@@ -68,11 +64,10 @@ func (p *AgentProcessor) Process(
 
 			Payload: events.AgentStatePayload{
 
-				AgentID: agent.ID,
+				AgentID: agent.ID(),
 
-				Previous: string(AgentRunning),
-
-				Current: string(AgentFinished),
+				Previous: string(agentpkg.Running),
+Current: string(agentpkg.Completed),
 			},
 		})
 	}

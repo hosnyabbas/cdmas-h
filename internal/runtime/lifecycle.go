@@ -5,39 +5,33 @@ import (
 
 	"github.com/google/uuid"
 
+	agentpkg "github.com/hosny/CDHMAS/internal/agent"
 	"github.com/hosny/CDHMAS/internal/events"
 )
 
 func (a *Agent) ChangeState(
-	newState AgentStatus,
+	newState agentpkg.State,
 	bus *events.Bus,
 ) {
 
-	oldState := a.Status
+	oldState := a.State()
 
-	a.Status = newState
+	a.SetState(newState)
 
 	if bus == nil {
 		return
 	}
 
 	bus.Publish(events.Event{
-
-		ID: uuid.NewString(),
-
-		Time: time.Now(),
-
-		Type: events.AgentStateChanged,
-
-		Source: "RuntimeAgent",
+		ID:     uuid.NewString(),
+		Time:   time.Now(),
+		Type:   events.AgentStateChanged,
+		Source: a.ID(),
 
 		Payload: events.AgentStatePayload{
-
-			AgentID: a.ID,
-
+			AgentID:  a.ID(),
 			Previous: string(oldState),
-
-			Current: string(newState),
+			Current:  string(newState),
 		},
 	})
 }

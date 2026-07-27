@@ -6,7 +6,6 @@ import (
 	"github.com/google/uuid"
 )
 
-
 func (a *Agent) CreateReport(
 	taskID string,
 	result string,
@@ -16,17 +15,17 @@ func (a *Agent) CreateReport(
 
 		ID: uuid.NewString(),
 
-		From: a.ID,
+		From: a.ID(),
 
 		Type: ReportMessage,
 
 		Payload: AgentReport{
 
-			AgentID: a.ID,
+			AgentID: a.ID(),
 
 			TaskID: taskID,
 
-			Status: string(a.Status),
+			Status: string(a.State()),
 
 			Result: result,
 		},
