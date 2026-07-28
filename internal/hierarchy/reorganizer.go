@@ -1,10 +1,6 @@
 package hierarchy
 
 import (
-	"time"
-
-	"github.com/google/uuid"
-
 	"github.com/hosny/CDHMAS/internal/config"
 	"github.com/hosny/CDHMAS/internal/events"
 	"github.com/hosny/CDHMAS/internal/llm"
@@ -19,14 +15,15 @@ func ApplyReorganization(
 	bus *events.Bus,
 	missionID string,
 ) error {
-	bus.Publish(events.Event{
-		ID:        uuid.New().String(),
-		Time:      time.Now(),
-		Type:      events.ReorganizationStarted,
-		Source:    "HierarchyEngine",
-		MissionID: missionID,
-		Payload:   intent,
-	})
+
+	bus.Publish(
+		events.NewEvent(
+			events.ReorganizationStarted,
+			missionID,
+			"HierarchyEngine",
+			intent,
+		),
+	)
 
 	// Remove deactivated domains
 	for _, domain := range intent.DeactivateDomains {
@@ -90,22 +87,16 @@ func ApplyReorganization(
 			node,
 		)
 
-		bus.Publish(events.Event{
-
-			ID: uuid.New().String(),
-
-			Time: time.Now(),
-
-			Type: events.DomainActivated,
-
-			Source: "HierarchyEngine",
-
-			MissionID: missionID,
-
-			Payload: events.DomainPayload{
-				Domain: domain,
-			},
-		})
+		bus.Publish(
+			events.NewEvent(
+				events.DomainActivated,
+				missionID,
+				"HierarchyEngine",
+				events.DomainPayload{
+					Domain: domain,
+				},
+			),
+		)
 
 	}
 
@@ -123,14 +114,14 @@ func ApplyReorganization(
 		}
 	}
 
-	bus.Publish(events.Event{
-		ID:        uuid.New().String(),
-		Time:      time.Now(),
-		Type:      events.ReorganizationCompleted,
-		Source:    "HierarchyEngine",
-		MissionID: missionID,
-		Payload:   intent,
-	})
+	bus.Publish(
+		events.NewEvent(
+			events.ReorganizationCompleted,
+			missionID,
+			"HierarchyEngine",
+			intent,
+		),
+	)
 
 	return nil
 }
@@ -153,19 +144,15 @@ func removeDomain(
 
 	h.Nodes = nodes
 
-	bus.Publish(events.Event{
-
-		ID: uuid.New().String(),
-
-		Time: time.Now(),
-
-		Type: events.DomainDeactivated,
-
-		Source:    "HierarchyEngine",
-		MissionID: missionID,
-		Payload: events.DomainPayload{
-			Domain: domain,
-		},
-	})
+	bus.Publish(
+		events.NewEvent(
+			events.DomainDeactivated,
+			missionID,
+			"HierarchyEngine",
+			events.DomainPayload{
+				Domain: domain,
+			},
+		),
+	)
 
 }

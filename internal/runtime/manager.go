@@ -2,25 +2,24 @@ package runtime
 
 import (
 	"fmt"
-	"github.com/google/uuid"
+
 	agentpkg "github.com/hosny/CDHMAS/internal/agent"
 	"github.com/hosny/CDHMAS/internal/events"
 	"github.com/hosny/CDHMAS/internal/execution"
 	"github.com/hosny/CDHMAS/internal/hierarchy"
-	"time"
+	"github.com/google/uuid"
 )
 
 type Manager struct {
+	Hierarchy *hierarchy.Hierarchy
 
-    Hierarchy *hierarchy.Hierarchy
+	directory *Directory
 
-    directory *Directory
+	EventBus *events.Bus
 
-    EventBus *events.Bus
+	Processor *AgentProcessor
 
-    Processor *AgentProcessor
-
-    MissionID string
+	MissionID string
 }
 
 func NewManager(
@@ -30,19 +29,30 @@ func NewManager(
 	registry := execution.NewRegistry()
 
 	registry.Register(
-		"WildfireDetectionAgent",
-		&execution.SimulatedExecutor{},
-	)
+    "WildfireDetectionAgent",
+    &execution.SimulatedExecutor{},
+)
 
-	registry.Register(
-		"CommunicationAgent",
-		&execution.SimulatedExecutor{},
-	)
+registry.Register(
+    "FireSuppressionAgent",
+    &execution.SimulatedExecutor{},
+)
 
-	registry.Register(
-		"EvacuationCoordinator",
-		&execution.SimulatedExecutor{},
-	)
+registry.Register(
+    "EvacuationCoordinator",
+    &execution.SimulatedExecutor{},
+)
+
+registry.Register(
+    "RoutePlannerAgent",
+    &execution.SimulatedExecutor{},
+)
+
+registry.Register(
+    "CommunicationAgent",
+    &execution.SimulatedExecutor{},
+)
+
 
 	return &Manager{
 
@@ -53,15 +63,17 @@ func NewManager(
 		Processor: NewAgentProcessor(
 			bus,
 			registry,
+			"",
 		),
 	}
 }
 
 func (m *Manager) Build(
-    h *hierarchy.Hierarchy,
-    missionID string,
+	h *hierarchy.Hierarchy,
+	missionID string,
 ) error {
-m.MissionID = missionID
+	m.MissionID = missionID
+	m.Processor.MissionID = missionID
 	for _, node := range h.Nodes {
 
 		fmt.Printf(
@@ -89,60 +101,54 @@ m.MissionID = missionID
 
 			if m.EventBus != nil {
 
-				m.EventBus.Publish(events.Event{
-
-					ID: uuid.NewString(),
-
-					Time: time.Now(),
-					MissionID: m.MissionID,
-
-					Type: events.AgentCreated,
-
-					Source: "RuntimeManager",
-
-					Payload: events.AgentCreatedPayload{
-
-						AgentID: runtimeAgent.ID(),
-
-						Name: runtimeAgent.Name(),
-
-						Domain: runtimeAgent.Domain(),
-
-						Role: runtimeAgent.Role(),
-					},
-				})
+				m.EventBus.Publish(
+					events.NewEvent(
+						events.AgentCreated,
+						m.MissionID,
+						"RuntimeManager",
+						events.AgentCreatedPayload{
+							AgentID: runtimeAgent.ID(),
+							Name:    runtimeAgent.Name(),
+							Domain:  runtimeAgent.Domain(),
+							Role:    runtimeAgent.Role(),
+						},
+					),
+				)
 			}
+			/////////////////////////////////////////
+			// Assign task before execution
+
 			/////////////////////////////////////////
 			// Assign task before execution
 
 			if m.EventBus != nil {
 
-				m.EventBus.Publish(events.Event{
-
-					ID: uuid.NewString(),
-
-					Time: time.Now(),
-					MissionID: m.MissionID,
-
-					Type: events.AgentAssigned,
-
-					Source: "RuntimeManager",
-
-					Payload: events.AgentAssignmentPayload{
-
-						AgentID: runtimeAgent.ID(),
-
-						Domain: runtimeAgent.Domain(),
-
-						Role: runtimeAgent.Role(),
-
-						Task: "Execute assigned role",
-					},
-				})
+				m.EventBus.Publish(
+					events.NewEvent(
+						events.AgentAssigned,
+						m.MissionID,
+						"RuntimeManager",
+						events.AgentAssignmentPayload{
+							AgentID: runtimeAgent.ID(),
+							Domain:  runtimeAgent.Domain(),
+							Role:    runtimeAgent.Role(),
+							Task:    "Execute assigned role",
+						},
+					),
+				)
 			}
 
 			// Start agent lifecycle
-
+runtimeAgent.Mailbox.Push(
+    Message{
+        Type: "Task",
+        Payload: Task{
+            ID: uuid.NewString(),
+            Role: runtimeAgent.Role(),
+            Description: "Execute assigned role",
+        },
+    },
+)
 			runtimeAgent.Start()
 
 			// Execute assigned task

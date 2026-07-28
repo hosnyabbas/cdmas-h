@@ -10,7 +10,6 @@ type AgentCreatedPayload struct {
 	Role string `json:"role"`
 }
 
-
 type AgentStatePayload struct {
 	AgentID string `json:"agent_id"`
 
@@ -20,12 +19,11 @@ type AgentStatePayload struct {
 }
 
 type AgentAssignmentPayload struct {
+	AgentID string `json:"agent_id"`
 
-        AgentID string `json:"agent_id"`
+	Domain string `json:"domain"`
 
-        Domain string `json:"domain"`
+	Role string `json:"role"`
 
-        Role string `json:"role"`
-
-        Task string `json:"task"`
+	Task string `json:"task"`
 }

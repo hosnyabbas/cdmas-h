@@ -42,23 +42,20 @@ type PolicyPayload struct {
 
 // Location identifies where an operational event occurred.
 type Location struct {
-    Latitude  float64 `json:"latitude"`
-    Longitude float64 `json:"longitude"`
-    Name      string  `json:"name"`
+	Latitude  float64 `json:"latitude"`
+	Longitude float64 `json:"longitude"`
+	Name      string  `json:"name"`
 }
 
 // OperationalPayload is attached to environment events.
 type OperationalPayload struct {
-    Severity    string   `json:"severity"`
-    Description string   `json:"description"`
-    Location    Location `json:"location"`
+	Severity    string   `json:"severity"`
+	Description string   `json:"description"`
+	Location    Location `json:"location"`
 }
-
-
 
 // SituationPayload describes a generated CDHMAS situation.
 type SituationPayload struct {
-
 	SituationID string `json:"situation_id"`
 
 	MissionID string `json:"mission_id"`
@@ -76,7 +73,6 @@ type SituationPayload struct {
 
 // OrganizationProposalPayload contains the LLM-generated proposal.
 type OrganizationProposalPayload struct {
-
 	MissionID string `json:"mission_id"`
 
 	SituationID string `json:"situation_id"`
@@ -88,4 +84,18 @@ type OrganizationProposalPayload struct {
 type HierarchyPayload struct {
 	Mission string
 	Domains []string
+}
+
+type AgentReportPayload struct {
+
+    AgentID string `json:"agent_id"`
+
+    Domain string `json:"domain"`
+
+    Role string `json:"role"`
+
+    Task string `json:"task"`
+
+    Result string `json:"result"`
+
 }

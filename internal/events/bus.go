@@ -6,6 +6,8 @@ type Bus struct {
 	subscribers []chan Event
 
 	mutex sync.RWMutex
+
+	sequence uint64
 }
 
 func NewBus() *Bus {
@@ -32,8 +34,12 @@ func (b *Bus) Subscribe() <-chan Event {
 
 func (b *Bus) Publish(e Event) {
 
-	b.mutex.RLock()
-	defer b.mutex.RUnlock()
+	b.mutex.Lock()
+	defer b.mutex.Unlock()
+
+	b.sequence++
+
+	e.Sequence = b.sequence
 
 	println(
 		"BUS PUBLISH:",

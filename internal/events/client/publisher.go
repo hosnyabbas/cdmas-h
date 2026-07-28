@@ -4,10 +4,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"github.com/hosny/CDHMAS/internal/events"
 	"io"
 	"net/http"
-
-	"github.com/hosny/CDHMAS/internal/events"
+	"time"
 )
 
 type HTTPPublisher struct {
@@ -40,6 +40,7 @@ func (p *HTTPPublisher) Publish(event events.Event) error {
 
 	client := &http.Client{
 		Transport: transport,
+		Timeout:   5 * time.Second,
 	}
 
 	fmt.Println("HTTP CLIENT: POST begin", event.Type)

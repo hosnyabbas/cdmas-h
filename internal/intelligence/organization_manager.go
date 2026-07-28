@@ -11,14 +11,11 @@ import (
 	"github.com/hosny/CDHMAS/internal/llm"
 )
 
-
 type OrganizationManager struct {
-
 	AgentRegistry *config.AgentRegistry
 
 	EventBus *events.Bus
 }
-
 
 func NewOrganizationManager(
 	agents *config.AgentRegistry,
@@ -33,13 +30,10 @@ func NewOrganizationManager(
 	}
 }
 
-
-
 func (m *OrganizationManager) CreateHierarchy(
 	proposal llm.OrganizationProposal,
 	missionID string,
 ) hierarchy.Hierarchy {
-
 
 	h :=
 		hierarchy.GenerateHierarchy(
@@ -47,8 +41,7 @@ func (m *OrganizationManager) CreateHierarchy(
 			m.AgentRegistry,
 		)
 
-
-	domains := make([]string,0)
+	domains := make([]string, 0)
 
 	for _, node := range h.Nodes {
 
@@ -57,7 +50,6 @@ func (m *OrganizationManager) CreateHierarchy(
 			node.Domain,
 		)
 	}
-
 
 	m.EventBus.Publish(events.Event{
 
@@ -78,7 +70,6 @@ func (m *OrganizationManager) CreateHierarchy(
 			Domains: domains,
 		},
 	})
-
 
 	return h
 }

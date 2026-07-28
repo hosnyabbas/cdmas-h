@@ -28,7 +28,6 @@ func TestBuildSituationPrompt(t *testing.T) {
 		},
 	}
 
-
 	prompt := llm.BuildSituationPrompt(
 		s,
 
@@ -46,7 +45,6 @@ func TestBuildSituationPrompt(t *testing.T) {
 		},
 	)
 
-
 	required := []string{
 		"ExplosionDetected",
 		"HIGH",
@@ -54,7 +52,6 @@ func TestBuildSituationPrompt(t *testing.T) {
 		"required_domains",
 		"estimated_agents",
 	}
-
 
 	for _, value := range required {
 

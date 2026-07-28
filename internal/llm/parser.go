@@ -6,14 +6,11 @@ import (
 	"strings"
 )
 
-
 func ParseOrganizationProposal(
 	response string,
 ) (*OrganizationProposal, error) {
 
-
 	response = strings.TrimSpace(response)
-
 
 	// Remove markdown fences if the LLM adds them.
 	response = strings.TrimPrefix(
@@ -31,18 +28,14 @@ func ParseOrganizationProposal(
 		"```",
 	)
 
-
 	response = strings.TrimSpace(response)
 
-
 	var proposal OrganizationProposal
-
 
 	err := json.Unmarshal(
 		[]byte(response),
 		&proposal,
 	)
-
 
 	if err != nil {
 
@@ -51,7 +44,6 @@ func ParseOrganizationProposal(
 			err,
 		)
 	}
-
 
 	return &proposal, nil
 }

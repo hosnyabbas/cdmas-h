@@ -41,12 +41,12 @@ func (d *Dispatcher) Dispatch(
 	for _, candidate := range agents {
 
 		if !hasCapability(candidate, task.Role) {
-	continue
-}
+			continue
+		}
 
-if candidate.State() != agentpkg.Idle {
-	continue
-}
+		if candidate.State() != agentpkg.Idle {
+			continue
+		}
 
 		runtimeAgent, ok := candidate.(MailboxAgent)
 

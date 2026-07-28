@@ -11,6 +11,8 @@ const (
 
 	HierarchyCreated EventType = "HierarchyCreated"
 
+	HierarchyUpdated EventType = "HierarchyUpdated"
+
 	DomainActivated EventType = "DomainActivated"
 
 	DomainDeactivated EventType = "DomainDeactivated"
@@ -25,6 +27,14 @@ const (
 
 	AgentRemoved EventType = "AgentRemoved"
 
+	AgentStarted EventType = "AgentStarted"
+
+    TaskAssigned EventType = "TaskAssigned"
+
+    AgentCompleted EventType = "AgentCompleted"
+
+	AgentReportGenerated EventType = "AgentReportGenerated"
+
 	ReorganizationStarted EventType = "ReorganizationStarted"
 
 	ReorganizationCompleted EventType = "ReorganizationCompleted"
@@ -36,6 +46,7 @@ const (
 	BlockchainApproved EventType = "BlockchainApproved"
 
 	BlockchainRejected           EventType = "BlockchainRejected"
+
 	BlockchainTransactionCreated EventType = "BlockchainTransactionCreated"
 
 	MissionCreated EventType = "MissionCreated"
@@ -77,6 +88,8 @@ const (
 
 type Event struct {
 	ID string `json:"id"`
+
+	Sequence uint64 `json:"sequence"`
 
 	CorrelationID string `json:"correlation_id"`
 

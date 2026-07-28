@@ -1,20 +1,16 @@
 package main
 
 import (
-	
 	"fmt"
-	"log"
-
-	"time"
-	"github.com/google/uuid"
-
 	"github.com/hosny/CDHMAS/internal/events"
-	
+	"log"
+	"time"
+
 	"github.com/hosny/CDHMAS/internal/hierarchy"
 	"github.com/hosny/CDHMAS/internal/intelligence"
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/metrics"
-	
+
 	"github.com/hosny/CDHMAS/internal/validator" // definitely still needed
 )
 
@@ -23,34 +19,34 @@ const MaxProposalRetries = 3
 func main() {
 
 	infra,
-forwarder := BuildInfrastructure()
+		forwarder := BuildInfrastructure()
 
-appRuntime := infra.Runtime
+	appRuntime := infra.Runtime
 
-eventBus := infra.EventBus
+	eventBus := infra.EventBus
 
-contract := infra.Contract
+	contract := infra.Contract
 
-missionManager := infra.MissionManager
+	missionManager := infra.MissionManager
 
-blockchainGovernance := infra.Governance
+	blockchainGovernance := infra.Governance
 
-plannerMetrics := metrics.NewPlannerMetrics()
+	plannerMetrics := metrics.NewPlannerMetrics()
 
-plannerMetrics.RecordRequest()
+	plannerMetrics.RecordRequest()
 
-repairCount := 0
-retryCount := 0
-firstPass := false
+	repairCount := 0
+	retryCount := 0
+	firstPass := false
 
-cfg := LoadPlannerConfig()
+	cfg := LoadPlannerConfig()
 
-domainRegistry := cfg.DomainRegistry
-agentRegistry := cfg.AgentRegistry
-policies := cfg.Policies
-policyEngine := cfg.PolicyEngine
+	domainRegistry := cfg.DomainRegistry
+	agentRegistry := cfg.AgentRegistry
+	policies := cfg.Policies
+	policyEngine := cfg.PolicyEngine
 
-client := llm.NewOllamaClient()
+	client := llm.NewOllamaClient()
 
 	//------------------------------------------------------------
 	// Autonomous Event-Driven Organization Intelligence
@@ -79,39 +75,38 @@ client := llm.NewOllamaClient()
 	// STEP 1: Initial Organization Generation
 	//------------------------------------------------------------
 
-	
-////////////////////////////////////////////////////////////////////////
-timer := metrics.NewTimer()
+	// //////////////////////////////////////////////////////////////////////
+	timer := metrics.NewTimer()
 
-fmt.Println("Waiting LLM Proposal.....")
+	fmt.Println("Waiting LLM Proposal.....")
 
-proposal,
-repairCount,
-retryCount,
-firstPass,
-err :=
-	GenerateOrganizationProposal(
-		client,
-		plannerMetrics,
-		domainRegistry,
-		agentRegistry,
+	proposal,
+		repairCount,
+		retryCount,
+		firstPass,
+		err :=
+		GenerateOrganizationProposal(
+			client,
+			plannerMetrics,
+			domainRegistry,
+			agentRegistry,
+		)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+	//////////////////////////////////////////////////////
+	currentMission := CreateMissionAndApprove(
+		proposal,
+		missionManager,
+		blockchainGovernance,
 	)
 
-if err != nil {
-	log.Fatal(err)
-}
-//////////////////////////////////////////////////////
-	currentMission := CreateMissionAndApprove(
-	proposal,
-	missionManager,
-	blockchainGovernance,
-)
+	fmt.Println(
+		"✓ Organization proposal approved by blockchain governance",
+	)
 
-fmt.Println(
-	"✓ Organization proposal approved by blockchain governance",
-)
-
-///////////////////////////////////////////////////////////////////////
+	///////////////////////////////////////////////////////////////////////
 	go func() {
 
 		time.Sleep(3 * time.Second)
@@ -119,27 +114,15 @@ fmt.Println(
 		fmt.Println("\n===== SIMULATING EXPLOSION EVENT =====")
 
 		appRuntime.Process(
-			events.Event{
-
-				ID: uuid.NewString(),
-
-				CorrelationID: uuid.NewString(),
-
-				Time: time.Now(),
-
-				MissionID: currentMission.ID,
-
-				Type: events.ExplosionDetected,
-
-				Source: "industrial-sensor",
-
-				Payload: events.OperationalPayload{
-
-					Severity: "CRITICAL",
-
+			events.NewEvent(
+				events.ExplosionDetected,
+				currentMission.ID,
+				"industrial-sensor",
+				events.OperationalPayload{
+					Severity:    "CRITICAL",
 					Description: "Explosion detected in energy infrastructure facility",
 				},
-			},
+			),
 		)
 
 	}()
@@ -148,7 +131,6 @@ fmt.Println(
 		"Mission ID:",
 		currentMission.ID,
 	)
-	
 
 	fmt.Println("Mission:", proposal.Mission)
 	fmt.Println("Priority:", proposal.Priority)
@@ -171,62 +153,48 @@ fmt.Println(
 		timer.Elapsed(),
 	)
 
-	
-/////////////////////////////////////////////////////////////////
+	/////////////////////////////////////////////////////////////////
 	hier, err := BuildHierarchy(
-	proposal,
-	domainRegistry,
-	agentRegistry,
-)
-if err != nil {eventBus.Publish(
-    events.Event{
+		proposal,
+		domainRegistry,
+		agentRegistry,
+	)
 
-        ID: uuid.NewString(),
+	if err != nil {
+		log.Fatal(err)
+	}
 
-        Time: time.Now(),
-
-        Type: events.HierarchyCreated,
-
-        Source: "Planner",
-
-        MissionID: currentMission.ID,
-
-        Payload: hier,
-    },
-)
-	log.Fatal(err)
-}
-//////////////////////////////////////////////////////////////
-	SetupReorganization(
-	client,
-	hier,
-	domainRegistry,
-	agentRegistry,
-	policies,
-	policyEngine,
-	contract,
-	eventBus,
-	currentMission.ID,
-)
-////////////////////////////////////////////////////////////////
 	eventBus.Publish(
-    events.Event{
+		events.NewEvent(
+			events.HierarchyCreated,
+			currentMission.ID,
+			"Planner",
+			hier,
+		),
+	)
+	//////////////////////////////////////////////////////////////
+	SetupReorganization(
+		client,
+		hier,
+		domainRegistry,
+		agentRegistry,
+		policies,
+		policyEngine,
+		contract,
+		eventBus,
+		currentMission.ID,
+	)
+	////////////////////////////////////////////////////////////////
+	eventBus.Publish(
+		events.NewEvent(
+			events.MissionCreated,
+			currentMission.ID,
+			"Planner",
+			currentMission,
+		),
+	)
 
-        ID: uuid.NewString(),
-
-        Time: time.Now(),
-
-        Type: events.MissionCreated,
-
-        Source: "Planner",
-
-        MissionID: currentMission.ID,
-
-        Payload: currentMission,
-    },
-)
-	
-//////////////////////////
+	//////////////////////////
 
 	fmt.Println("✓ Initial hierarchy validated")
 
@@ -240,37 +208,19 @@ if err != nil {eventBus.Publish(
 	}
 
 	fmt.Println("✓ Organization consistency validated")
-eventBus.Publish(
-    events.Event{
 
-        ID: uuid.NewString(),
-
-        Time: time.Now(),
-
-        Type: events.HierarchyCreated,
-
-        Source: "Planner",
-
-        MissionID: currentMission.ID,
-
-        Payload: hier,
-    },
-)
-	
 	//------------------------------------------------------------
 	// STEP 2.5: Activate Runtime Agents
 	//------------------------------------------------------------
 
 	_, err = BuildPlannerRuntime(
-    appRuntime,
-    hier,
-    currentMission.ID,
-)
-if err != nil {
-    log.Fatal(err)
-}
-
-
+		appRuntime,
+		hier,
+		currentMission.ID,
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	fmt.Println("✓ Runtime agents activated")
 

@@ -4,8 +4,8 @@ import "github.com/hosny/CDHMAS/internal/agent"
 
 type Agent struct {
 	*agent.BaseAgent
-     MissionID string
-	Parent string
+	MissionID string
+	Parent    string
 
 	Children []string
 

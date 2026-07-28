@@ -3,8 +3,6 @@ package runtime
 import (
 	"time"
 
-	"github.com/google/uuid"
-
 	"github.com/hosny/CDHMAS/internal/events"
 	"github.com/hosny/CDHMAS/internal/situation"
 )
@@ -39,33 +37,27 @@ func (c *Coordinator) ReceiveReport(
 	c.Situation.UpdatedAt =
 		time.Now()
 
-	c.EventBus.Publish(events.Event{
+	c.EventBus.Publish(
+		events.NewEvent(
+			events.SituationUpdated,
+			c.Situation.MissionID,
+			"Coordinator",
+			events.SituationPayload{
 
-		ID: uuid.NewString(),
+				SituationID: c.Situation.ID,
 
-		MissionID: c.Situation.MissionID,
+				MissionID: c.Situation.MissionID,
 
-		Time: time.Now(),
+				Type: c.Situation.Type,
 
-		Type: events.SituationUpdated,
+				Severity: c.Situation.Severity,
 
-		Source: "Coordinator",
+				AffectedDomains: c.Situation.AffectedDomains,
 
-		Payload: events.SituationPayload{
+				Description: c.Situation.Description,
 
-			SituationID: c.Situation.ID,
-
-			MissionID: c.Situation.MissionID,
-
-			Type: c.Situation.Type,
-
-			Severity: c.Situation.Severity,
-
-			AffectedDomains: c.Situation.AffectedDomains,
-
-			Description: c.Situation.Description,
-
-			Status: string(c.Situation.Status),
-		},
-	})
+				Status: string(c.Situation.Status),
+			},
+		),
+	)
 }

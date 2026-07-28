@@ -1,7 +1,6 @@
 package agent
 
 type Task struct {
-
 	ID string
 
 	Name string
@@ -11,5 +10,4 @@ type Task struct {
 	Priority string
 
 	CreatedBy string
-
 }

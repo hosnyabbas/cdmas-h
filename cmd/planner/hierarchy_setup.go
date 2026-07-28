@@ -12,7 +12,7 @@ func BuildHierarchy(
 	domainRegistry *config.DomainRegistry,
 	agentRegistry *config.AgentRegistry,
 ) (hierarchy.Hierarchy, error) {
-//////////////////////////////////////////////////////
+	//////////////////////////////////////////////////////
 	hier := hierarchy.GenerateHierarchy(
 		proposal,
 		agentRegistry,
@@ -28,8 +28,7 @@ func BuildHierarchy(
 	}
 
 	hierarchy.Print(hier)
-/////////////////////////////////////////////////////
+	/////////////////////////////////////////////////////
 	return hier, nil
-
 
 }

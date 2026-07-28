@@ -1,8 +1,6 @@
 package runtime
 
 import (
-	"time"
-
 	"github.com/google/uuid"
 
 	"github.com/hosny/CDHMAS/internal/events"
@@ -56,28 +54,27 @@ func (r *Runtime) Process(event events.Event) {
 
 					if dispatched {
 
-						
 					}
 				}
 			}
 
-			r.EventBus.Publish(events.Event{
-				ID:            uuid.NewString(),
-				CorrelationID: event.CorrelationID,
-				Time:          time.Now(),
-				MissionID:     event.MissionID,
-				Type:          events.SituationCreated,
-				Source:        "runtime",
-				Payload: events.SituationPayload{
-					SituationID:     r.State.CurrentSituation.ID,
-					MissionID:       r.State.CurrentSituation.MissionID,
-					Type:            r.State.CurrentSituation.Type,
-					Severity:        r.State.CurrentSituation.Severity,
-					AffectedDomains: r.State.CurrentSituation.AffectedDomains,
-					Description:     r.State.CurrentSituation.Description,
-					Status:          string(r.State.CurrentSituation.Status),
-				},
-			})
+			r.EventBus.Publish(
+				events.NewEventWithCorrelation(
+					events.SituationCreated,
+					event.MissionID,
+					"runtime",
+					event.CorrelationID,
+					events.SituationPayload{
+						SituationID:     r.State.CurrentSituation.ID,
+						MissionID:       r.State.CurrentSituation.MissionID,
+						Type:            r.State.CurrentSituation.Type,
+						Severity:        r.State.CurrentSituation.Severity,
+						AffectedDomains: r.State.CurrentSituation.AffectedDomains,
+						Description:     r.State.CurrentSituation.Description,
+						Status:          string(r.State.CurrentSituation.Status),
+					},
+				),
+			)
 
 			return
 		}
@@ -88,22 +85,22 @@ func (r *Runtime) Process(event events.Event) {
 			event,
 		)
 
-		r.EventBus.Publish(events.Event{
-			ID:            uuid.NewString(),
-			CorrelationID: event.CorrelationID,
-			Time:          time.Now(),
-			MissionID:     event.MissionID,
-			Type:          events.SituationUpdated,
-			Source:        "runtime",
-			Payload: events.SituationPayload{
-				SituationID:     r.State.CurrentSituation.ID,
-				MissionID:       r.State.CurrentSituation.MissionID,
-				Type:            r.State.CurrentSituation.Type,
-				Severity:        r.State.CurrentSituation.Severity,
-				AffectedDomains: r.State.CurrentSituation.AffectedDomains,
-				Description:     r.State.CurrentSituation.Description,
-				Status:          string(r.State.CurrentSituation.Status),
-			},
-		})
+		r.EventBus.Publish(
+			events.NewEventWithCorrelation(
+				events.SituationUpdated,
+				event.MissionID,
+				"runtime",
+				event.CorrelationID,
+				events.SituationPayload{
+					SituationID:     r.State.CurrentSituation.ID,
+					MissionID:       r.State.CurrentSituation.MissionID,
+					Type:            r.State.CurrentSituation.Type,
+					Severity:        r.State.CurrentSituation.Severity,
+					AffectedDomains: r.State.CurrentSituation.AffectedDomains,
+					Description:     r.State.CurrentSituation.Description,
+					Status:          string(r.State.CurrentSituation.Status),
+				},
+			),
+		)
 	}
 }

@@ -1,7 +1,6 @@
 package agent
 
 type Agent interface {
-
 	ID() string
 
 	Name() string
@@ -13,7 +12,7 @@ type Agent interface {
 	State() State
 
 	SetState(State)
-Capabilities() []Capability
+	Capabilities() []Capability
 	Start()
 
 	Stop()

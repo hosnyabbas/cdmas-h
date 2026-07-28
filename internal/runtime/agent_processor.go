@@ -1,32 +1,31 @@
 package runtime
 
 import (
-	
-    "github.com/hosny/CDHMAS/internal/execution"
 	agentpkg "github.com/hosny/CDHMAS/internal/agent"
 	"github.com/hosny/CDHMAS/internal/events"
+	"github.com/hosny/CDHMAS/internal/execution"
 )
 
 type AgentProcessor struct {
-    EventBus *events.Bus
-
-    Registry *execution.Registry
+	EventBus  *events.Bus
+	Registry  *execution.Registry
+	MissionID string
 }
 
 func NewAgentProcessor(
-    bus *events.Bus,
-    registry *execution.Registry,
+	bus *events.Bus,
+	registry *execution.Registry,
+	missionID string,
 ) *AgentProcessor {
 
-    return &AgentProcessor{
-        EventBus: bus,
-        Registry: registry,
-    }
+	return &AgentProcessor{
+		EventBus:  bus,
+		Registry:  registry,
+		MissionID: missionID,
+	}
 }
 
-func (p *AgentProcessor) Process(
-	agent *Agent,
-) {
+func (p *AgentProcessor) Process(agent *Agent) {
 
 	msg, ok := agent.Mailbox.Pop()
 
@@ -34,57 +33,144 @@ func (p *AgentProcessor) Process(
 		return
 	}
 
+	// Agent starts execution
 	agent.ChangeState(
-    agentpkg.Running,
-    p.EventBus,
-)
+		agentpkg.Running,
+		p.EventBus,
+		p.MissionID,
+	)
+
+	if p.EventBus != nil {
+
+		p.EventBus.Publish(
+			events.NewEventWithCorrelation(
+				events.AgentStarted,
+				p.MissionID,
+				"AgentProcessor",
+				"",
+				events.AgentPayload{
+					AgentID: agent.ID(),
+					Domain:  agent.Domain(),
+					Role:    agent.Role(),
+				},
+			),
+		)
+	}
+
 
 	task, ok := msg.Payload.(Task)
 
-	if ok {
-		agent.CurrentTask = task.Description
+	if !ok {
+		return
 	}
 
-	// Simulated execution
-	executionTask := agentpkg.Task{
-    ID: task.ID,
 
-    Name: task.Role,
+	agent.CurrentTask = task.Description
 
-    Description: task.Description,
 
-    CreatedBy: "runtime",
-}
-
-executor, ok := p.Registry.Get(task.Role)
-
-if !ok {
-
-    agent.ChangeState(
-        agentpkg.Failed,
-        p.EventBus,
-    )
-
-    return
-}
-
-if err := executor.Execute(executionTask); err != nil {
-
-    agent.ChangeState(
-        agentpkg.Failed,
-        p.EventBus,
-    )
-
-    return
-}
-
-agent.ChangeState(
-    agentpkg.Completed,
-    p.EventBus,
-)
-////////////////////////////////////////////////
 	if p.EventBus != nil {
 
-		
+		p.EventBus.Publish(
+			events.NewEventWithCorrelation(
+				events.TaskAssigned,
+				p.MissionID,
+				"Dispatcher",
+				"",
+				events.AgentPayload{
+					AgentID: agent.ID(),
+					Domain:  agent.Domain(),
+					Role:    agent.Role(),
+				},
+			),
+		)
+	}
+
+
+	// Execute task
+	executionTask := agentpkg.Task{
+
+		ID: task.ID,
+
+		Name: task.Role,
+
+		Description: task.Description,
+
+		CreatedBy: "runtime",
+	}
+
+
+	executor, ok := p.Registry.Get(task.Role)
+
+	if !ok {
+
+		agent.ChangeState(
+			agentpkg.Failed,
+			p.EventBus,
+			p.MissionID,
+		)
+
+		return
+	}
+
+
+	if err := executor.Execute(executionTask); err != nil {
+
+        agent.ChangeState(
+                agentpkg.Failed,
+                p.EventBus,
+                p.MissionID,
+        )
+
+        return
+}
+
+
+if p.EventBus != nil {
+
+        p.EventBus.Publish(
+                events.NewEventWithCorrelation(
+                        events.AgentReportGenerated,
+                        p.MissionID,
+                        "AgentProcessor",
+                        "",
+                        events.AgentReportPayload{
+
+                                AgentID: agent.ID(),
+
+                                Domain: agent.Domain(),
+
+                                Role: agent.Role(),
+
+                                Task: task.Description,
+
+                                Result: "Task completed successfully",
+                        },
+                ),
+        )
+}
+
+
+agent.ChangeState(
+        agentpkg.Completed,
+        p.EventBus,
+        p.MissionID,
+)
+
+
+	if p.EventBus != nil {
+
+		p.EventBus.Publish(
+			events.NewEventWithCorrelation(
+				events.AgentCompleted,
+				p.MissionID,
+				"AgentProcessor",
+				"",
+				events.AgentPayload{
+					AgentID: agent.ID(),
+					Domain:  agent.Domain(),
+					Role:    agent.Role(),
+				},
+			),
+		)
 	}
 }

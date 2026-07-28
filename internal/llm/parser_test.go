@@ -6,9 +6,7 @@ import (
 	"github.com/hosny/CDHMAS/internal/llm"
 )
 
-
 func TestParseOrganizationProposal(t *testing.T) {
-
 
 	response := `
 {
@@ -28,16 +26,13 @@ func TestParseOrganizationProposal(t *testing.T) {
 }
 `
 
-
 	proposal, err :=
 		llm.ParseOrganizationProposal(response)
-
 
 	if err != nil {
 
 		t.Fatal(err)
 	}
-
 
 	if proposal.CoordinatorDomain != "EnergyManagement" {
 
@@ -46,7 +41,6 @@ func TestParseOrganizationProposal(t *testing.T) {
 			proposal.CoordinatorDomain,
 		)
 	}
-
 
 	if proposal.EstimatedAgents != 3 {
 

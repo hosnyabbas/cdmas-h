@@ -32,7 +32,7 @@ func SetupReorganization(
 		DomainRegistry: domainRegistry,
 		AgentRegistry:  agentRegistry,
 
-		Policies: policies,
+		Policies:     policies,
 		PolicyEngine: policyEngine,
 
 		Contract: contract,

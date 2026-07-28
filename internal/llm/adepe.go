@@ -39,7 +39,6 @@ Current Situation:
 	sb.WriteString(s.Severity)
 	sb.WriteString("\n\n")
 
-
 	sb.WriteString("Affected Domains:\n")
 
 	for _, d := range s.AffectedDomains {
@@ -47,7 +46,6 @@ Current Situation:
 		sb.WriteString(d)
 		sb.WriteString("\n")
 	}
-
 
 	sb.WriteString(`
 
@@ -61,7 +59,6 @@ Available Domains:
 		sb.WriteString("\n")
 	}
 
-
 	sb.WriteString(`
 
 Available Roles:
@@ -73,7 +70,6 @@ Available Roles:
 		sb.WriteString(r)
 		sb.WriteString("\n")
 	}
-
 
 	sb.WriteString(`
 

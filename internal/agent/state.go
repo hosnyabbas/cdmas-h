@@ -3,7 +3,6 @@ package agent
 type State string
 
 const (
-
 	Idle State = "IDLE"
 
 	Assigned State = "ASSIGNED"
@@ -15,5 +14,4 @@ const (
 	Completed State = "COMPLETED"
 
 	Failed State = "FAILED"
-
 )

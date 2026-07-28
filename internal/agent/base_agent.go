@@ -6,12 +6,12 @@ import (
 )
 
 type BaseAgent struct {
-	id     string
-	name   string
-	role   string
-	domain string
-capabilities []Capability
-	state State
+	id           string
+	name         string
+	role         string
+	domain       string
+	capabilities []Capability
+	state        State
 
 	tasks chan Task
 
@@ -28,15 +28,15 @@ func NewBaseAgent(
 ) *BaseAgent {
 
 	return &BaseAgent{
-		id: id,
-		name: name,
-		role: role,
+		id:     id,
+		name:   name,
+		role:   role,
 		domain: domain,
-capabilities: []Capability{
-    {
-        Name: role,
-    },
-},
+		capabilities: []Capability{
+			{
+				Name: role,
+			},
+		},
 		state: Idle,
 
 		tasks: make(chan Task, 10),

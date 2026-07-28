@@ -1,7 +1,6 @@
 package agent
 
 type Message struct {
-
 	From string
 
 	To string
@@ -11,5 +10,4 @@ type Message struct {
 	TaskID string
 
 	Payload any
-
 }

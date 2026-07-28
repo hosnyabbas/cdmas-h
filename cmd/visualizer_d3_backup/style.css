@@ -1,0 +1,516 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    background: #111827;
+
+    color: white;
+
+    padding: 25px;
+}
+
+header {
+
+    margin-bottom: 25px;
+}
+
+header h1 {
+
+    text-align: center;
+
+    color: #38bdf8;
+
+    margin-bottom: 15px;
+}
+
+.dashboard {
+
+    display: grid;
+
+    grid-template-columns: 380px 1fr;
+
+    gap: 20px;
+
+    margin-bottom: 20px;
+}
+
+.panel {
+
+    background: #1f2937;
+
+    border-radius: 10px;
+
+    padding: 20px;
+
+    box-shadow: 0 0 12px rgba(0,0,0,.35);
+}
+
+.panel h2 {
+
+    margin-bottom: 18px;
+
+    color: #60a5fa;
+
+    border-bottom: 1px solid #374151;
+
+    padding-bottom: 8px;
+}
+
+#status {
+
+    background: #0f172a;
+
+    border-left: 5px solid #38bdf8;
+
+    padding: 12px;
+
+    margin-bottom: 15px;
+}
+
+#mission-info {
+
+    min-height: 250px;
+}
+
+#hierarchy {
+
+    min-height: 350px;
+}
+
+.timeline-panel {
+
+    min-height: 250px;
+}
+
+#timeline {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+    max-height: 500px;
+
+    overflow-y: auto;
+
+    padding-right: 6px;
+}
+
+.event {
+
+    background: #111827;
+
+    border-left: 5px solid #10b981;
+
+    padding: 12px;
+
+    border-radius: 6px;
+
+    animation: fadeIn .35s ease;
+}
+
+@keyframes fadeIn {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(10px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0);
+
+    }
+}
+
+.domains-container {
+
+    display:flex;
+
+    flex-wrap:wrap;
+    justify-content: center;
+    gap:20px;
+
+}
+
+
+.domain-card {
+
+    width:260px;
+
+    background:#111827;
+
+    border-radius:12px;
+
+    padding:15px;
+
+    border:2px solid #374151;
+
+    animation:slideIn .5s ease;
+
+    transition:
+        transform .3s ease,
+        opacity .3s ease,
+        box-shadow .3s ease;
+
+}
+
+
+.domain-header {
+
+    font-size:20px;
+
+    font-weight:bold;
+
+    margin-bottom:10px;
+
+}
+
+
+.coordinator {
+
+    border:3px solid gold;
+
+    box-shadow:
+    0 0 15px rgba(255,215,0,.5);
+
+}
+
+
+.coordinator-label {
+
+    color:gold;
+
+    font-size:13px;
+
+    margin-bottom:10px;
+
+}
+
+
+.agent-card {
+
+    background:#1f2937;
+
+    margin-top:10px;
+
+    padding:10px;
+
+    border-radius:8px;
+
+}
+
+
+.agent-card span {
+
+    color:#9ca3af;
+
+    font-size:13px;
+
+}
+
+
+/* Domain colors */
+
+.fire {
+
+    border-color:#ef4444;
+
+}
+
+
+.medical {
+
+    border-color:#22c55e;
+
+}
+
+
+.police {
+
+    border-color:#3b82f6;
+
+}
+
+
+.traffic {
+
+    border-color:#f97316;
+
+}
+
+
+.evacuation {
+
+    border-color:#a855f7;
+
+}
+
+
+.communication {
+
+    border-color:#06b6d4;
+
+}
+
+
+.resource {
+
+    border-color:#a16207;
+
+}
+
+
+.empty {
+
+    color:#9ca3af;
+
+    padding:20px;
+
+}
+
+.event-header {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin-bottom: 8px;
+}
+
+.event-time {
+
+    color: #9ca3af;
+
+    font-size: 12px;
+
+    min-width: 72px;
+
+    font-family: monospace;
+}
+
+.event-icon {
+
+    font-size: 18px;
+}
+
+.event-title {
+
+    font-weight: bold;
+
+    color: white;
+}
+
+.event-body {
+
+    color: #d1d5db;
+
+    font-size: 14px;
+
+    margin-left: 82px;
+}
+
+.event-badge{
+
+    display:inline-block;
+
+    padding:3px 8px;
+
+    border-radius:12px;
+
+    font-size:11px;
+
+    font-weight:bold;
+
+}
+.event.mission {
+
+    border-left-color: #3b82f6;
+}
+
+.event.hierarchy {
+
+    border-left-color: #22c55e;
+}
+
+.event.reorganization {
+
+    border-left-color: #f59e0b;
+}
+
+.event.policy {
+
+    border-left-color: #a855f7;
+}
+
+.event.blockchain {
+
+    border-left-color: #06b6d4;
+}
+
+.event {
+
+    transition: transform .2s ease,
+                box-shadow .2s ease;
+}
+
+.event:hover {
+
+    transform: translateX(4px);
+
+    box-shadow: 0 0 10px rgba(255,255,255,.15);
+}
+
+#timeline::-webkit-scrollbar {
+
+    width: 8px;
+}
+
+#timeline::-webkit-scrollbar-thumb {
+
+    background: #4b5563;
+
+    border-radius: 4px;
+}
+
+#timeline::-webkit-scrollbar-thumb:hover {
+
+    background: #6b7280;
+}
+
+@keyframes slideIn {
+
+
+    from {
+
+        opacity:0;
+
+        transform:translateY(30px);
+
+    }
+
+
+    to {
+
+        opacity:1;
+
+        transform:translateY(0);
+
+    }
+
+}
+
+.timeline-toolbar {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin-bottom: 15px;
+}
+
+.timeline-toolbar label {
+
+    color: #d1d5db;
+
+    font-weight: bold;
+}
+
+.timeline-toolbar select {
+
+    background: #111827;
+
+    color: white;
+
+    border: 1px solid #374151;
+
+    border-radius: 6px;
+
+    padding: 6px 10px;
+
+    cursor: pointer;
+}
+
+.timeline-toolbar select:focus {
+
+    outline: none;
+
+    border-color: #38bdf8;
+}
+
+.agent-state {
+
+    display: inline-block;
+
+    margin-top: 8px;
+
+    padding: 4px 10px;
+
+    border-radius: 12px;
+
+    font-size: 12px;
+
+    font-weight: bold;
+
+}
+
+
+.state-created {
+
+    background: #777;
+
+    color: white;
+
+}
+
+
+.state-assigned {
+
+    background: #e6b800;
+
+    color: black;
+
+}
+
+
+.state-running {
+
+    background: #2196f3;
+
+    color: white;
+
+}
+
+
+.state-completed {
+
+    background: #2e8b57;
+
+    color: white;
+
+}
+
+
+.state-failed {
+
+    background: #d32f2f;
+
+    color: white;
+
+}

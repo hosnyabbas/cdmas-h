@@ -1,7 +1,6 @@
 package runtime
 
 type AgentReport struct {
-
 	AgentID string
 
 	TaskID string

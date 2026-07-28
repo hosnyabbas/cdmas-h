@@ -129,7 +129,7 @@ func (s *Subscriber) Start() {
 
 				MissionID: payload.MissionID,
 
-				Type: events.HierarchyCreated,
+				Type: events.HierarchyUpdated,
 
 				Source: "OrganizationIntelligenceEngine",
 
