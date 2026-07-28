@@ -148,16 +148,7 @@ fmt.Println(
 		"Mission ID:",
 		currentMission.ID,
 	)
-	eventBus.Publish(
-		events.Event{
-
-			Type: events.MissionCreated,
-
-			MissionID: currentMission.ID,
-
-			Payload: currentMission,
-		},
-	)
+	
 
 	fmt.Println("Mission:", proposal.Mission)
 	fmt.Println("Priority:", proposal.Priority)
@@ -187,7 +178,22 @@ fmt.Println(
 	domainRegistry,
 	agentRegistry,
 )
-if err != nil {
+if err != nil {eventBus.Publish(
+    events.Event{
+
+        ID: uuid.NewString(),
+
+        Time: time.Now(),
+
+        Type: events.HierarchyCreated,
+
+        Source: "Planner",
+
+        MissionID: currentMission.ID,
+
+        Payload: hier,
+    },
+)
 	log.Fatal(err)
 }
 //////////////////////////////////////////////////////////////
@@ -203,21 +209,24 @@ if err != nil {
 	currentMission.ID,
 )
 ////////////////////////////////////////////////////////////////
-	eventBus.Publish(events.Event{
+	eventBus.Publish(
+    events.Event{
 
-		ID: uuid.NewString(),
+        ID: uuid.NewString(),
 
-		Time: time.Now(),
+        Time: time.Now(),
 
-		MissionID: currentMission.ID,
+        Type: events.MissionCreated,
 
-		Type: events.HierarchyCreated,
+        Source: "Planner",
 
-		Source: "Planner",
+        MissionID: currentMission.ID,
 
-		Payload: hier,
-	})
+        Payload: currentMission,
+    },
+)
 	
+//////////////////////////
 
 	fmt.Println("✓ Initial hierarchy validated")
 
@@ -231,7 +240,22 @@ if err != nil {
 	}
 
 	fmt.Println("✓ Organization consistency validated")
+eventBus.Publish(
+    events.Event{
 
+        ID: uuid.NewString(),
+
+        Time: time.Now(),
+
+        Type: events.HierarchyCreated,
+
+        Source: "Planner",
+
+        MissionID: currentMission.ID,
+
+        Payload: hier,
+    },
+)
 	
 	//------------------------------------------------------------
 	// STEP 2.5: Activate Runtime Agents

@@ -45,7 +45,15 @@ let dashboard = {
 
     llmTime: "",
 
-    domains: {}
+    domains: {},
+
+    agents: {},
+
+    hierarchy: null,
+
+    timeline: [],
+
+    lastEvent: null
 
 };
 
@@ -87,28 +95,48 @@ ws.onerror = function () {
 
 function addEvent(event) {
 
-    const div = document.createElement("div");
+    dashboard.timeline.push(event);
 
-    div.className = "event " + getEventClass(event.type);
+    dashboard.lastEvent = event;
 
-    const time = new Date(event.time).toLocaleTimeString();
+    renderTimeline();
 
-    div.innerHTML = `
-        <div class="event-header">
-            <span class="event-time">${time}</span>
-            <span class="event-icon">${getEventIcon(event.type)}</span>
-            <span class="event-title">${getEventName(event.type)}</span>
-        </div>
+}
 
-        <div class="event-body">
-            Mission: ${event.mission_id}
-        </div>
-    `;
+function renderTimeline() {
 
-    timeline.prepend(div);
+    timeline.innerHTML = "";
+
+    for (const event of [...dashboard.timeline].reverse()) {
+
+        const div = document.createElement("div");
+
+        div.className =
+            "event " + getEventClass(event.type);
+
+        const time =
+            new Date(event.time).toLocaleTimeString();
+
+        div.innerHTML = `
+            <div class="event-header">
+                <span class="event-time">${time}</span>
+                <span class="event-icon">${getEventIcon(event.type)}</span>
+                <span class="event-title">${getEventName(event.type)}</span>
+            </div>
+
+            <div class="event-body">
+                Mission: ${event.mission_id}
+            </div>
+        `;
+
+        timeline.appendChild(div);
+
+    }
+
     applyFilter();
-    // Auto-scroll (if you switch to append, use scrollTop = scrollHeight)
+
     timeline.scrollTop = 0;
+
 }
 
 function processEvent(event) {
@@ -130,7 +158,11 @@ function processEvent(event) {
 
         case "HierarchyCreated":
 
-            dashboard.mission =
+            console.log(
+        "HIERARCHY PAYLOAD:",
+        JSON.stringify(event.payload,null,2)
+    );
+        dashboard.mission =
                 event.payload.mission;
 
             dashboard.phase =

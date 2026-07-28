@@ -484,5 +484,68 @@
     "repairs": 0,
     "retries": 0,
     "planning_time": "9.655667175s"
+  },
+  {
+    "timestamp": "2026-07-28T10:00:49+02:00",
+    "mission": "Detect wildfire and coordinate evacuation.",
+    "success": true,
+    "first_pass_accepted": true,
+    "repairs": 0,
+    "retries": 0,
+    "planning_time": "10.187324665s"
+  },
+  {
+    "timestamp": "2026-07-28T10:04:27+02:00",
+    "mission": "Detect wildfire and coordinate evacuation.",
+    "success": true,
+    "first_pass_accepted": false,
+    "repairs": 1,
+    "retries": 1,
+    "planning_time": "14.274226449s"
+  },
+  {
+    "timestamp": "2026-07-28T10:05:27+02:00",
+    "mission": "Detect wildfire and coordinate evacuation.",
+    "success": true,
+    "first_pass_accepted": true,
+    "repairs": 0,
+    "retries": 0,
+    "planning_time": "7.304026761s"
+  },
+  {
+    "timestamp": "2026-07-28T10:18:29+02:00",
+    "mission": "Detect wildfire and coordinate evacuation.",
+    "success": true,
+    "first_pass_accepted": true,
+    "repairs": 0,
+    "retries": 0,
+    "planning_time": "9.676997118s"
+  },
+  {
+    "timestamp": "2026-07-28T10:22:17+02:00",
+    "mission": "Detect wildfire and coordinate evacuation.",
+    "success": true,
+    "first_pass_accepted": true,
+    "repairs": 0,
+    "retries": 0,
+    "planning_time": "7.041673047s"
+  },
+  {
+    "timestamp": "2026-07-28T10:42:21+02:00",
+    "mission": "Detect wildfire and coordinate evacuation.",
+    "success": true,
+    "first_pass_accepted": true,
+    "repairs": 0,
+    "retries": 0,
+    "planning_time": "8.027011823s"
+  },
+  {
+    "timestamp": "2026-07-28T10:54:19+02:00",
+    "mission": "Detect wildfire and coordinate evacuation",
+    "success": true,
+    "first_pass_accepted": true,
+    "repairs": 0,
+    "retries": 0,
+    "planning_time": "9.694199302s"
   }
 ]
