@@ -453,3 +453,8 @@ header h1 {
 
     border-color: #38bdf8;
 }
+
+.event-sequence {
+    font-weight: bold;
+    margin-right: 8px;
+}

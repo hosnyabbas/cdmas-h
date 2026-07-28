@@ -18,7 +18,7 @@ const filter =
 document.getElementById("event-filter");
 
 let selectedFilter = "All";
-
+let eventSequence = 0;
 filter.onchange = function () {
 
     selectedFilter = filter.value;
@@ -45,15 +45,7 @@ let dashboard = {
 
     llmTime: "",
 
-    domains: {},
-
-    agents: {},
-
-    hierarchy: null,
-
-    timeline: [],
-
-    lastEvent: null
+    domains: {}
 
 };
 
@@ -94,49 +86,44 @@ ws.onerror = function () {
 };
 
 function addEvent(event) {
+    eventSequence++;
 
-    dashboard.timeline.push(event);
+    const div = document.createElement("div");
 
-    dashboard.lastEvent = event;
+    div.className = "event " + getEventClass(event.type);
 
-    renderTimeline();
+    const time = new Date(event.time).toLocaleTimeString();
 
-}
+    div.innerHTML = `
+        <div class="event-header">
 
-function renderTimeline() {
+    <span class="event-sequence">
+        #${eventSequence}
+    </span>
 
-    timeline.innerHTML = "";
+    <span class="event-time">
+        ${time}
+    </span>
 
-    for (const event of [...dashboard.timeline].reverse()) {
+    <span class="event-icon">
+        ${getEventIcon(event.type)}
+    </span>
 
-        const div = document.createElement("div");
+    <span class="event-title">
+        ${getEventName(event.type)}
+    </span>
 
-        div.className =
-            "event " + getEventClass(event.type);
+</div>
 
-        const time =
-            new Date(event.time).toLocaleTimeString();
+        <div class="event-body">
+            Mission: ${event.mission_id}
+        </div>
+    `;
 
-        div.innerHTML = `
-            <div class="event-header">
-                <span class="event-time">${time}</span>
-                <span class="event-icon">${getEventIcon(event.type)}</span>
-                <span class="event-title">${getEventName(event.type)}</span>
-            </div>
-
-            <div class="event-body">
-                Mission: ${event.mission_id}
-            </div>
-        `;
-
-        timeline.appendChild(div);
-
-    }
-
+    timeline.prepend(div);
     applyFilter();
-
+    // Auto-scroll (if you switch to append, use scrollTop = scrollHeight)
     timeline.scrollTop = 0;
-
 }
 
 function processEvent(event) {
@@ -158,11 +145,7 @@ function processEvent(event) {
 
         case "HierarchyCreated":
 
-            console.log(
-        "HIERARCHY PAYLOAD:",
-        JSON.stringify(event.payload,null,2)
-    );
-        dashboard.mission =
+            dashboard.mission =
                 event.payload.mission;
 
             dashboard.phase =
@@ -413,6 +396,8 @@ function renderHierarchy() {
 
 }
 
+
+
 function getDomainClass(domain){
 
 
@@ -453,6 +438,8 @@ function getDomainClass(domain){
     }
 
 }
+
+
 
 function getDomainIcon(domain){
 
