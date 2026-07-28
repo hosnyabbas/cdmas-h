@@ -9,9 +9,9 @@ import (
 )
 
 func CreateMissionAndApprove(
-	proposal llm.OrganizationProposal,
-	missionManager *mission.Manager,
-	governance *blockchain.Simulator,
+        proposal llm.OrganizationProposal,
+        missionManager *mission.Manager,
+        governance blockchain.Governance,
 ) *mission.Mission {
 
 	currentMission := missionManager.CreateMission(

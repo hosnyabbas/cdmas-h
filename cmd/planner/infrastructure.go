@@ -10,28 +10,20 @@ import (
 )
 
 type Infrastructure struct {
-	Runtime *runtime.Runtime
+        Runtime *runtime.Runtime
 
-	EventBus *events.Bus
+        EventBus *events.Bus
 
-	Ledger *blockchain.Ledger
+        Governance blockchain.Governance
 
-	Contract *blockchain.OrganizationContract
-
-	Governance *blockchain.Simulator
-
-	MissionManager *mission.Manager
+        MissionManager *mission.Manager
 }
 
 func BuildInfrastructure() (*Infrastructure, *gateway.Forwarder) {
 
 	rt := runtime.New()
 
-	ledger := blockchain.NewLedger()
-
-	contract := blockchain.NewOrganizationContract(
-		ledger,
-	)
+	
 
 	governance := blockchain.NewSimulator()
 
@@ -47,16 +39,13 @@ func BuildInfrastructure() (*Infrastructure, *gateway.Forwarder) {
 	)
 
 	return &Infrastructure{
-		Runtime: rt,
 
-		EventBus: rt.EventBus,
+        Runtime: rt,
 
-		Ledger: ledger,
+        EventBus: rt.EventBus,
 
-		Contract: contract,
+        Governance: governance,
 
-		Governance: governance,
-
-		MissionManager: missionManager,
-	}, forwarder
+        MissionManager: missionManager,
+}, forwarder
 }

@@ -5,17 +5,22 @@ import (
 )
 
 type Governance interface {
+
 	RegisterMission(
 		mission MissionRecord,
-	) error
+	) (GovernanceDecision, error)
+
 
 	ApproveOrganization(
 		missionID string,
 		proposal llm.OrganizationProposal,
-	) error
+	) (GovernanceDecision, error)
+
 
 	ApproveReorganization(
-		missionID string,
-		intent llm.ReorganizationIntent,
-	) error
+    request GovernanceRequest,
+    intent llm.ReorganizationIntent,
+) (GovernanceDecision, error)
+
+PrintAudit()
 }

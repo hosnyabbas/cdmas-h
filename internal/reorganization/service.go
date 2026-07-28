@@ -26,7 +26,7 @@ type Service struct {
 
 	PolicyEngine *policy.Engine
 
-	Contract *blockchain.OrganizationContract
+	Governance blockchain.Governance
 
 	EventBus *events.Bus
 
@@ -155,7 +155,7 @@ func (s *Service) HandleSituationUpdate(
 	)
 
 	decision, err :=
-		s.Contract.ApproveReorganization(
+        s.Governance.ApproveReorganization(
 			blockchain.GovernanceRequest{
 
 				MissionID: s.MissionID,

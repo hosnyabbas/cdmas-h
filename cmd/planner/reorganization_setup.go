@@ -19,7 +19,7 @@ func SetupReorganization(
 	agentRegistry *config.AgentRegistry,
 	policies *policy.Policies,
 	policyEngine *policy.Engine,
-	contract *blockchain.OrganizationContract,
+	governance blockchain.Governance,
 	eventBus *events.Bus,
 	missionID string,
 ) {
@@ -35,7 +35,7 @@ func SetupReorganization(
 		Policies:     policies,
 		PolicyEngine: policyEngine,
 
-		Contract: contract,
+		Governance: governance,
 		EventBus: eventBus,
 
 		MissionID: missionID,

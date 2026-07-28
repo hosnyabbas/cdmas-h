@@ -10,7 +10,7 @@ import (
 	"github.com/hosny/CDHMAS/internal/intelligence"
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/metrics"
-
+    
 	"github.com/hosny/CDHMAS/internal/validator" // definitely still needed
 )
 
@@ -25,7 +25,7 @@ func main() {
 
 	eventBus := infra.EventBus
 
-	contract := infra.Contract
+	
 
 	missionManager := infra.MissionManager
 
@@ -180,7 +180,7 @@ func main() {
 		agentRegistry,
 		policies,
 		policyEngine,
-		contract,
+		blockchainGovernance,
 		eventBus,
 		currentMission.ID,
 	)
@@ -294,6 +294,7 @@ func main() {
 	forwarder.Wait()
 
 	fmt.Println("All events forwarded successfully")
-	blockchainGovernance.Ledger.PrintAudit()
+
+	blockchainGovernance.PrintAudit()
 
 }

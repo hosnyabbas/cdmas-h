@@ -6,20 +6,22 @@ import (
 
 type Simulator struct {
 	Ledger *Ledger
+	Policy *GovernancePolicy
 }
 
 func NewSimulator() *Simulator {
 
 	return &Simulator{
 		Ledger: NewLedger(),
+		Policy: NewGovernancePolicy(),
 	}
 }
 
 func (s *Simulator) RegisterMission(
 	mission MissionRecord,
-) error {
+) (GovernanceDecision, error) {
 
-	s.Ledger.Record(
+	txID := s.Ledger.Record(
 		mission.MissionID,
 		"GovernanceContract",
 		"RegisterMission",
@@ -27,15 +29,28 @@ func (s *Simulator) RegisterMission(
 		mission,
 	)
 
-	return nil
+	return GovernanceDecision{
+		Approved:      true,
+		Reason:        "Mission registered",
+		TransactionID: txID,
+	}, nil
 }
+
 
 func (s *Simulator) ApproveOrganization(
 	missionID string,
 	proposal llm.OrganizationProposal,
-) error {
+) (GovernanceDecision, error) {
 
-	s.Ledger.Record(
+	if err := s.Policy.ValidateOrganization(proposal); err != nil {
+
+		return GovernanceDecision{
+			Approved: false,
+			Reason: err.Error(),
+		}, err
+	}
+
+	txID := s.Ledger.Record(
 		missionID,
 		"GovernanceContract",
 		"ApproveOrganizationProposal",
@@ -43,21 +58,44 @@ func (s *Simulator) ApproveOrganization(
 		proposal,
 	)
 
-	return nil
+	return GovernanceDecision{
+		Approved: true,
+		Reason: "Organization approved",
+		TransactionID: txID,
+	}, nil
 }
 
-func (s *Simulator) ApproveReorganization(
-	missionID string,
-	intent llm.ReorganizationIntent,
-) error {
 
-	s.Ledger.Record(
-		missionID,
+func (s *Simulator) ApproveReorganization(
+    request GovernanceRequest,
+    intent llm.ReorganizationIntent,
+) (GovernanceDecision, error) {
+
+	if err := s.Policy.ValidateReorganization(intent); err != nil {
+
+		return GovernanceDecision{
+			Approved: false,
+			Reason: err.Error(),
+		}, err
+	}
+
+	txID := s.Ledger.Record(
+		request.MissionID,
 		"GovernanceContract",
 		"ApproveHierarchyReorganization",
 		"ReorganizationApproved",
 		intent,
 	)
 
-	return nil
+	return GovernanceDecision{
+		Approved: true,
+		Reason: "Reorganization approved",
+		TransactionID: txID,
+	}, nil
+}
+
+func (s *Simulator) PrintAudit() {
+
+	s.Ledger.PrintAudit()
+
 }
