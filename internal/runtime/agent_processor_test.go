@@ -60,12 +60,43 @@ func TestAgentExecution(t *testing.T) {
 		)
 	}
 
-	event := <-sub
+	eventsReceived := []events.Event{}
 
-	if event.Type != events.AgentStateChanged {
+for i := 0; i < 6; i++ {
 
-		t.Fatalf(
-			"expected AgentStateChanged",
-		)
-	}
+        eventsReceived = append(
+                eventsReceived,
+                <-sub,
+        )
+}
+
+
+expected := []events.EventType{
+
+        events.TaskAssigned,
+
+        events.AgentStateChanged,
+
+        events.AgentStarted,
+
+        events.AgentReportGenerated,
+
+        events.AgentStateChanged,
+
+        events.AgentCompleted,
+}
+
+
+for i, e := range expected {
+
+        if eventsReceived[i].Type != e {
+
+                t.Fatalf(
+                        "expected event %d to be %s, got %s",
+                        i,
+                        e,
+                        eventsReceived[i].Type,
+                )
+        }
+}
 }

@@ -3,9 +3,7 @@ package intelligence
 import (
 	"encoding/json"
 	"fmt"
-	"time"
-
-	"github.com/google/uuid"
+	
 
 	"github.com/hosny/CDHMAS/internal/events"
 	"github.com/hosny/CDHMAS/internal/situation"
@@ -84,12 +82,10 @@ func (s *Subscriber) Start() {
 					AffectedDomains: payload.AffectedDomains,
 				}
 
-			hierarchyResult,
-				proposal,
-				err :=
-				s.Service.GenerateOrganization(
-					sit,
-				)
+		_, _, err = 
+        s.Service.GenerateOrganization(
+                sit,
+        )
 
 			if err != nil {
 
@@ -101,41 +97,8 @@ func (s *Subscriber) Start() {
 				continue
 			}
 
-			s.Bus.Publish(events.Event{
-
-				ID: uuid.NewString(),
-
-				Time: time.Now(),
-
-				MissionID: payload.MissionID,
-
-				Type: events.OrganizationGenerated,
-
-				Source: "OrganizationIntelligenceEngine",
-
-				Payload: events.OrganizationPayload{
-
-					Coordinator: proposal.CoordinatorDomain,
-
-					Domains: proposal.RequiredDomains,
-				},
-			})
-
-			s.Bus.Publish(events.Event{
-
-				ID: uuid.NewString(),
-
-				Time: time.Now(),
-
-				MissionID: payload.MissionID,
-
-				Type: events.HierarchyUpdated,
-
-				Source: "OrganizationIntelligenceEngine",
-
-				Payload: hierarchyResult,
-			})
-
+			
+			
 		}
 
 	}()

@@ -33,29 +33,7 @@ func (p *AgentProcessor) Process(agent *Agent) {
 		return
 	}
 
-	// Agent starts execution
-	agent.ChangeState(
-		agentpkg.Running,
-		p.EventBus,
-		p.MissionID,
-	)
-
-	if p.EventBus != nil {
-
-		p.EventBus.Publish(
-			events.NewEventWithCorrelation(
-				events.AgentStarted,
-				p.MissionID,
-				"AgentProcessor",
-				"",
-				events.AgentPayload{
-					AgentID: agent.ID(),
-					Domain:  agent.Domain(),
-					Role:    agent.Role(),
-				},
-			),
-		)
-	}
+	
 
 
 	task, ok := msg.Payload.(Task)
@@ -85,7 +63,29 @@ func (p *AgentProcessor) Process(agent *Agent) {
 		)
 	}
 
+// Agent starts execution
+	agent.ChangeState(
+		agentpkg.Running,
+		p.EventBus,
+		p.MissionID,
+	)
 
+	if p.EventBus != nil {
+
+		p.EventBus.Publish(
+			events.NewEventWithCorrelation(
+				events.AgentStarted,
+				p.MissionID,
+				"AgentProcessor",
+				"",
+				events.AgentPayload{
+					AgentID: agent.ID(),
+					Domain:  agent.Domain(),
+					Role:    agent.Role(),
+				},
+			),
+		)
+	}
 	// Execute task
 	executionTask := agentpkg.Task{
 

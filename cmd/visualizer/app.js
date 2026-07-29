@@ -14,6 +14,10 @@ document.getElementById("hierarchy");
 
 const missionInfo =
 document.getElementById("mission-info");
+
+const blockchainInfo =
+document.getElementById("blockchain-info");
+
 const filter =
 document.getElementById("event-filter");
 
@@ -45,6 +49,16 @@ let dashboard = {
 
     llmTime: "",
 
+        governance: {
+        status: "",
+        contract: "",
+        validator: "",
+        block: "",
+        transaction: "",
+        decision: "",
+        reason: ""
+    },
+
     domains: {}
 
 };
@@ -74,6 +88,8 @@ ws.onmessage = function (message) {
 
     renderMissionInfo();
 
+    renderBlockchainInfo();
+
     renderHierarchy();
 
 };
@@ -92,7 +108,12 @@ function addEvent(event) {
 
     div.className = "event " + getEventClass(event.type);
 
-    const time = new Date(event.time).toLocaleTimeString();
+    const time = new Date(event.time).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    fractionalSecondDigits: 3
+});
 
     div.innerHTML = `
         <div class="event-header">
@@ -145,46 +166,171 @@ function processEvent(event) {
 
         case "HierarchyCreated":
 
-            dashboard.mission =
-                event.payload.mission;
+    console.log(
+        "HierarchyCreated payload:",
+        JSON.stringify(event.payload, null, 2)
+    );
 
-            dashboard.phase =
-                "Hierarchy Created";
 
-            dashboard.domains = {};
+    dashboard.mission =
+        event.payload.mission;
 
-            dashboard.activeAgents = 0;
 
-            dashboard.coordinator = "";
+    dashboard.phase =
+        "Hierarchy Created";
 
-            event.payload.nodes.forEach(node => {
 
-                dashboard.domains[node.domain] = {
+    dashboard.domains = {};
 
-                    coordinator: node.coordinator,
+    dashboard.activeAgents = 0;
 
-                    agents: node.agents
+    dashboard.coordinator = "";
 
-                };
 
-                if (node.coordinator) {
+    const nodes =
+        event.payload.nodes ?? [];
 
-                    dashboard.coordinator =
-                        node.domain;
 
-                }
+    nodes.forEach(node => {
 
-                dashboard.activeAgents +=
-                    node.agents.length;
 
-            });
+        dashboard.domains[node.domain] = {
 
-            dashboard.activeDomains =
-                Object.keys(
-                    dashboard.domains
-                ).length;
+            coordinator: node.coordinator,
 
-            break;
+            agents: node.agents ?? []
+
+        };
+
+
+        if (node.coordinator) {
+
+            dashboard.coordinator =
+                node.domain;
+
+        }
+
+
+        dashboard.activeAgents +=
+            (node.agents ?? []).length;
+
+
+    });
+
+
+    dashboard.activeDomains =
+        Object.keys(
+            dashboard.domains
+        ).length;
+
+
+    break;
+
+case "AgentCreated":
+
+    const agent =
+        event.payload;
+
+
+    if (!dashboard.domains[agent.domain]) {
+
+        dashboard.domains[agent.domain] = {
+
+            coordinator: "",
+
+            agents: []
+
+        };
+
+    }
+
+
+    dashboard.domains[agent.domain]
+        .agents.push({
+
+            id: agent.agent_id,
+
+            name: agent.name,
+
+            role: agent.role,
+
+            state: "CREATED"
+
+        });
+
+
+    dashboard.activeAgents++;
+
+
+    break;
+
+case "AgentAssigned":
+
+    const assigned =
+        event.payload;
+
+
+    for (const domain in dashboard.domains) {
+
+
+        const agents =
+            dashboard.domains[domain].agents;
+
+
+        const found =
+            agents.find(
+                a => a.id === assigned.agent_id
+            );
+
+
+        if (found) {
+
+            found.task =
+                assigned.task;
+
+            found.state =
+                "ASSIGNED";
+
+        }
+
+    }
+
+
+    break;
+
+case "AgentStateChanged":
+
+    const state =
+        event.payload;
+
+
+    for (const domain in dashboard.domains) {
+
+
+        const agents =
+            dashboard.domains[domain].agents;
+
+
+        const found =
+            agents.find(
+                a => a.id === state.agent_id
+            );
+
+
+        if(found){
+
+            found.state =
+                state.state;
+
+        }
+
+    }
+
+
+    break;
+
+
+
 
         case "DomainDeactivated":
 
@@ -230,6 +376,44 @@ function processEvent(event) {
 
             break;
 
+
+        case "GovernanceDecisionCommitted":
+
+    console.log(
+        "Governance event:",
+        JSON.stringify(event.payload, null, 2)
+    );
+
+    dashboard.governance.status =
+        event.payload.Status;
+
+    dashboard.governance.contract =
+        event.payload.Contract;
+
+    dashboard.governance.validator =
+        event.payload.Validator;
+
+    dashboard.governance.block =
+        event.payload.BlockNumber;
+
+    dashboard.governance.transaction =
+        event.payload.TransactionID;
+
+    dashboard.governance.decision =
+        event.payload.Approved ?
+        "APPROVED" :
+        "REJECTED";
+
+    dashboard.governance.reason =
+        event.payload.Reason;
+
+    console.log(
+        "Updated governance state:",
+        JSON.stringify(dashboard.governance, null, 2)
+    );
+
+    break;
+
     }
 
 }
@@ -267,6 +451,49 @@ function renderMissionInfo() {
         `;
 
 }
+
+function renderBlockchainInfo() {
+
+    if (!dashboard.governance.status) {
+
+     console.log(
+        "Rendering governance:",
+        dashboard.governance
+    );
+
+        blockchainInfo.innerHTML =
+            "Waiting for governance decisions...";
+
+        return;
+    }
+
+
+    blockchainInfo.innerHTML = `
+
+        <p><b>Status:</b>
+        ${dashboard.governance.status}</p>
+
+        <p><b>Contract:</b>
+        ${dashboard.governance.contract}</p>
+
+        <p><b>Validator:</b>
+        ${dashboard.governance.validator}</p>
+
+        <p><b>Block:</b>
+        ${dashboard.governance.block}</p>
+
+        <p><b>Transaction:</b>
+        ${dashboard.governance.transaction}</p>
+
+        <p><b>Decision:</b>
+        ${dashboard.governance.decision}</p>
+
+        <p><b>Reason:</b>
+        ${dashboard.governance.reason}</p>
+
+    `;
+}
+
 
 function renderHierarchy() {
 

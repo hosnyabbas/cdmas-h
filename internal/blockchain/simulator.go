@@ -1,6 +1,7 @@
 package blockchain
 
 import (
+	"time"
 	"github.com/hosny/CDHMAS/internal/llm"
 )
 
@@ -59,10 +60,15 @@ func (s *Simulator) ApproveOrganization(
 	)
 
 	return GovernanceDecision{
-		Approved: true,
-		Reason: "Organization approved",
-		TransactionID: txID,
-	}, nil
+    Approved:      true,
+    Reason:        "Organization approved",
+    TransactionID: txID,
+    Timestamp:     time.Now(),
+    BlockNumber:   uint64(len(s.Ledger.Transactions)),
+    Validator:     "SimulatorValidator",
+    Contract:      "OrganizationContract",
+    Status:        "COMMITTED",
+}, nil
 }
 
 
@@ -88,10 +94,15 @@ func (s *Simulator) ApproveReorganization(
 	)
 
 	return GovernanceDecision{
-		Approved: true,
-		Reason: "Reorganization approved",
-		TransactionID: txID,
-	}, nil
+    Approved:      true,
+    Reason:        "Reorganization approved",
+    TransactionID: txID,
+    Timestamp:     time.Now(),
+    BlockNumber:   uint64(len(s.Ledger.Transactions)),
+    Validator:     "SimulatorValidator",
+    Contract:      "OrganizationContract",
+    Status:        "COMMITTED",
+}, nil
 }
 
 func (s *Simulator) PrintAudit() {

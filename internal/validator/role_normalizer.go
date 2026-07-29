@@ -1,6 +1,7 @@
 package validator
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/hosny/CDHMAS/internal/config"
@@ -29,11 +30,22 @@ func NormalizeRoles(
 
 		if !found {
 
-			proposal.RequiredRoles[i].RoleName =
-				findClosestRole(
-					role.RoleName,
-					available,
-				)
+			normalized :=
+        findClosestRole(
+                role.RoleName,
+                available,
+        )
+
+if normalized != role.RoleName {
+
+        fmt.Printf(
+                "OIE role normalization: %s -> %s\n",
+                role.RoleName,
+                normalized,
+        )
+}
+
+proposal.RequiredRoles[i].RoleName = normalized
 		}
 	}
 }
@@ -43,21 +55,76 @@ func findClosestRole(
 	roles []string,
 ) string {
 
-	input = strings.ToLower(input)
+	inputLower := strings.ToLower(input)
+
+	// exact semantic fragments
+	inputTokens := strings.Fields(
+		strings.ReplaceAll(inputLower, "-", " "),
+	)
+
+	best := ""
+	bestScore := 0
+
 
 	for _, r := range roles {
 
-		name := strings.ToLower(r)
+		roleLower := strings.ToLower(r)
 
-		if strings.Contains(
-			input,
-			strings.TrimSuffix(name, "agent"),
-		) {
+		roleClean :=
+			strings.TrimSuffix(
+				roleLower,
+				"agent",
+			)
 
-			return r
+
+		score := 0
+
+
+		// token matching
+		for _, token := range inputTokens {
+
+			if strings.Contains(roleClean, token) {
+				score++
+			}
+		}
+
+
+		// important domain-independent keywords
+		keywords := []string{
+			"coordinator",
+			"planner",
+			"manager",
+			"detector",
+			"suppression",
+			"medical",
+			"ambulance",
+			"evacuation",
+		}
+
+
+		for _, k := range keywords {
+
+			if strings.Contains(inputLower,k) &&
+				strings.Contains(roleClean,k) {
+
+				score += 2
+			}
+		}
+
+
+		if score > bestScore {
+
+			bestScore = score
+			best = r
 		}
 	}
 
-	// fallback
+
+	if best != "" {
+		return best
+	}
+
+
+	// keep original for validator to reject
 	return input
 }

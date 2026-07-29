@@ -97,10 +97,16 @@ func main() {
 	}
 	//////////////////////////////////////////////////////
 	currentMission := CreateMissionAndApprove(
-		proposal,
-		missionManager,
-		blockchainGovernance,
-	)
+    proposal,
+    missionManager,
+    blockchainGovernance,
+    eventBus,
+)
+
+if currentMission == nil {
+        log.Fatal("Mission creation aborted: blockchain governance rejected organization")
+}
+
 
 	fmt.Println(
 		"✓ Organization proposal approved by blockchain governance",
@@ -153,7 +159,8 @@ func main() {
 		timer.Elapsed(),
 	)
 
-	/////////////////////////////////////////////////////////////////
+
+	//////////////////////////////////////////////////
 	hier, err := BuildHierarchy(
 		proposal,
 		domainRegistry,
@@ -185,14 +192,7 @@ func main() {
 		currentMission.ID,
 	)
 	////////////////////////////////////////////////////////////////
-	eventBus.Publish(
-		events.NewEvent(
-			events.MissionCreated,
-			currentMission.ID,
-			"Planner",
-			currentMission,
-		),
-	)
+	
 
 	//////////////////////////
 

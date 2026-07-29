@@ -1,6 +1,10 @@
 package blockchain
 
-import "github.com/hosny/CDHMAS/internal/llm"
+import (
+    "time"
+
+    "github.com/hosny/CDHMAS/internal/llm"
+)
 
 type OrganizationContract struct {
 	Ledger *Ledger
@@ -39,10 +43,15 @@ func (c *OrganizationContract) ApproveOrganization(
 	)
 
 	return GovernanceDecision{
-		Approved:      true,
-		Reason:        "Organization satisfies governance policies",
-		TransactionID: txID,
-	}, nil
+    Approved:      true,
+    Reason:        "Organization satisfies governance policies",
+    TransactionID: txID,
+    Timestamp:     time.Now(),
+    BlockNumber:   uint64(len(c.Ledger.Transactions)),
+    Validator:     "GovernanceContract",
+    Contract:      "OrganizationContract",
+    Status:        "COMMITTED",
+}, nil
 }
 
 func (c *OrganizationContract) ApproveReorganization(
@@ -67,8 +76,13 @@ func (c *OrganizationContract) ApproveReorganization(
 	)
 
 	return GovernanceDecision{
-		Approved:      true,
-		Reason:        "Reorganization satisfies governance policies",
-		TransactionID: txID,
-	}, nil
+    Approved:      true,
+    Reason:        "Reorganization satisfies governance policies",
+    TransactionID: txID,
+    Timestamp:     time.Now(),
+    BlockNumber:   uint64(len(c.Ledger.Transactions)),
+    Validator:     "GovernanceContract",
+    Contract:      "OrganizationContract",
+    Status:        "COMMITTED",
+}, nil
 }

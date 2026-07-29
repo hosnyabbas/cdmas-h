@@ -23,9 +23,19 @@ type GovernanceRequest struct {
 }
 
 type GovernanceDecision struct {
-	Approved bool
+    Approved bool
 
-	Reason string
+    Reason string
 
-	TransactionID string
+    TransactionID string
+
+    Timestamp time.Time
+
+    BlockNumber uint64
+
+    Validator string
+
+    Contract string
+
+    Status string
 }

@@ -49,6 +49,8 @@ const (
 
 	BlockchainTransactionCreated EventType = "BlockchainTransactionCreated"
 
+	GovernanceDecisionCommitted EventType = "GovernanceDecisionCommitted"
+
 	MissionCreated EventType = "MissionCreated"
 
 	MissionCompleted EventType = "MissionCompleted"

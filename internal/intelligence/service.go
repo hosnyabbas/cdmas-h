@@ -81,7 +81,7 @@ func (s *OrganizationService) GenerateOrganization(
 		&proposal,
 		s.AgentRegistry,
 	)
-
+fmt.Printf("After NormalizeRoles: %+v\n", proposal.RequiredRoles)
 	repairs :=
 		validator.RepairProposal(
 			&proposal,
@@ -92,6 +92,8 @@ func (s *OrganizationService) GenerateOrganization(
 		repairs,
 	)
 
+	fmt.Println("OIE: starting validation")
+	
 	err =
 		validator.ValidateProposal(
 			proposal,
@@ -107,11 +109,18 @@ func (s *OrganizationService) GenerateOrganization(
 		)
 	}
 
+   fmt.Println("OIE: validation passed")
+
+
+   fmt.Println("OIE: generating hierarchy")
+
 	h :=
 		hierarchy.GenerateHierarchy(
 			proposal,
 			s.AgentRegistry,
 		)
+
+   fmt.Println("OIE: hierarchy generated")
 
 	return h, proposal, nil
 }

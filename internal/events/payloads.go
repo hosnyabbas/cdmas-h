@@ -82,8 +82,11 @@ type OrganizationProposalPayload struct {
 
 // HierarchyPayload represents a created or updated hierarchy.
 type HierarchyPayload struct {
-	Mission string
-	Domains []string
+
+        Mission string `json:"mission"`
+
+        Domains []string `json:"domains"`
+
 }
 
 type AgentReportPayload struct {
