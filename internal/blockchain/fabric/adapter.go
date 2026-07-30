@@ -1,0 +1,64 @@
+package fabric
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/hosny/CDHMAS/internal/llm"
+)
+
+type OrganizationProposal struct {
+	ProposalID string `json:"proposal_id"`
+
+	MissionID string `json:"mission_id"`
+
+	Coordinator string `json:"coordinator"`
+
+	Domains []string `json:"domains"`
+
+	Roles []string `json:"roles"`
+
+	Status string `json:"status"`
+
+	Timestamp string `json:"timestamp"`
+}
+
+func ConvertOrganizationProposal(
+	missionID string,
+	proposal llm.OrganizationProposal,
+) OrganizationProposal {
+
+	roles := make([]string, 0)
+
+	for _, r := range proposal.RequiredRoles {
+
+		roles = append(
+			roles,
+			fmt.Sprintf(
+				"%s@%s",
+				r.RoleName,
+				r.Domain,
+			),
+		)
+	}
+
+	return OrganizationProposal{
+
+		ProposalID: fmt.Sprintf(
+    "%d",
+    time.Now().UnixNano(),
+),
+
+		MissionID: missionID,
+
+		Coordinator: proposal.CoordinatorDomain,
+
+		Domains: proposal.RequiredDomains,
+
+		Roles: roles,
+
+		Status: "SUBMITTED",
+
+		Timestamp: time.Now().UTC().Format(time.RFC3339),
+	}
+}

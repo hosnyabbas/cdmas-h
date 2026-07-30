@@ -25,8 +25,9 @@ func BuildInfrastructure() (*Infrastructure, *gateway.Forwarder) {
 
 	
 
-	governance := blockchain.NewSimulator()
+	// governance := blockchain.NewSimulator()
 
+    governance := BuildGovernance()
 	missionManager := mission.NewManager()
 
 	publisher := client.NewHTTPPublisher(

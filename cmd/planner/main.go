@@ -26,7 +26,6 @@ func main() {
 	eventBus := infra.EventBus
 
 	
-
 	missionManager := infra.MissionManager
 
 	blockchainGovernance := infra.Governance
@@ -40,6 +39,7 @@ func main() {
 	firstPass := false
 
 	cfg := LoadPlannerConfig()
+
 
 	domainRegistry := cfg.DomainRegistry
 	agentRegistry := cfg.AgentRegistry
