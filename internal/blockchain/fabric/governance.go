@@ -7,6 +7,7 @@ import (
 
 	"github.com/hosny/CDHMAS/internal/blockchain"
 	"github.com/hosny/CDHMAS/internal/llm"
+	"github.com/hosny/CDHMAS/internal/logger"
 )
 
 type Governance struct {
@@ -60,11 +61,13 @@ func (g *Governance) ApproveOrganization(
 	proposal llm.OrganizationProposal,
 ) (blockchain.GovernanceDecision, error) {
 
-	fabricProposal := ConvertOrganizationProposal(
+	fabricProposal := convertOrganizationProposal(
 		missionID,
 		proposal,
 	)
-fmt.Println("Proposal ID:", fabricProposal.ProposalID)
+
+	logger.Infof("Proposal ID: %s", fabricProposal.ProposalID)
+
 	payload, err := json.Marshal(
 		fabricProposal,
 	)
@@ -73,7 +76,8 @@ fmt.Println("Proposal ID:", fabricProposal.ProposalID)
 		return blockchain.GovernanceDecision{}, err
 	}
 
-	result, err := g.client.Contract.SubmitTransaction(
+	receipt, err := SubmitTransaction(
+		g.client.Contract,
 		"SubmitOrganizationProposal",
 		string(payload),
 	)
@@ -88,17 +92,29 @@ fmt.Println("Proposal ID:", fabricProposal.ProposalID)
 		}, err
 	}
 
+	fmt.Println()
+	fmt.Println("========== FABRIC RECEIPT ==========")
+	fmt.Println("Transaction :", receipt.TransactionID)
+	fmt.Println("Status      :", receipt.Status)
+	fmt.Println("Block       :", receipt.BlockNumber)
+	fmt.Println("Successful  :", receipt.Successful)
+	fmt.Println("====================================")
+
 	return blockchain.GovernanceDecision{
 
-		Approved: true,
+		Approved: receipt.Successful,
 
-		Reason: string(result),
+		Reason: fabricProposal.ProposalID,
+
+		TransactionID: receipt.TransactionID,
 
 		Timestamp: time.Now(),
 
+		BlockNumber: receipt.BlockNumber,
+
 		Contract: "OrganizationContract",
 
-		Status: "COMMITTED",
+		Status: receipt.Status,
 	}, nil
 }
 
@@ -144,9 +160,5 @@ func (g *Governance) ApproveReorganization(
 }
 
 func (g *Governance) PrintAudit() {
-
-	fmt.Println(
-		"Fabric ledger audit available through blockchain events",
-	)
-
+	logger.Infof("Fabric ledger audit available through blockchain events")
 }

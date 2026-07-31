@@ -1,6 +1,10 @@
 package events
 
-import "sync"
+import (
+	"sync"
+
+	"github.com/hosny/CDHMAS/internal/logger"
+)
 
 type Bus struct {
 	subscribers []chan Event
@@ -11,7 +15,6 @@ type Bus struct {
 }
 
 func NewBus() *Bus {
-
 	return &Bus{
 		subscribers: make([]chan Event, 0),
 	}
@@ -29,6 +32,11 @@ func (b *Bus) Subscribe() <-chan Event {
 		ch,
 	)
 
+	logger.Debugf(
+		"Event subscriber registered (total=%d)",
+		len(b.subscribers),
+	)
+
 	return ch
 }
 
@@ -38,23 +46,30 @@ func (b *Bus) Publish(e Event) {
 	defer b.mutex.Unlock()
 
 	b.sequence++
-
 	e.Sequence = b.sequence
 
-	println(
-		"BUS PUBLISH:",
-		string(e.Type),
+	logger.Debugf(
+		"Publishing event %s (mission=%s, seq=%d, subscribers=%d)",
+		e.Type,
 		e.MissionID,
-		"Subscribers:",
+		e.Sequence,
 		len(b.subscribers),
 	)
 
 	for i, ch := range b.subscribers {
 
-		println(" -> sending to subscriber", i)
+		logger.Debugf(
+			"Delivering %s to subscriber %d",
+			e.Type,
+			i,
+		)
 
 		ch <- e
 
-		println(" <- delivered to subscriber", i)
+		logger.Debugf(
+			"Delivered %s to subscriber %d",
+			e.Type,
+			i,
+		)
 	}
 }

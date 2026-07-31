@@ -7,7 +7,7 @@ import (
 	"github.com/hosny/CDHMAS/internal/llm"
 )
 
-type OrganizationProposal struct {
+type organizationProposal struct {
 	ProposalID string `json:"proposal_id"`
 
 	MissionID string `json:"mission_id"`
@@ -23,10 +23,10 @@ type OrganizationProposal struct {
 	Timestamp string `json:"timestamp"`
 }
 
-func ConvertOrganizationProposal(
+func convertOrganizationProposal(
 	missionID string,
 	proposal llm.OrganizationProposal,
-) OrganizationProposal {
+) organizationProposal {
 
 	roles := make([]string, 0)
 
@@ -42,12 +42,12 @@ func ConvertOrganizationProposal(
 		)
 	}
 
-	return OrganizationProposal{
+	return organizationProposal{
 
 		ProposalID: fmt.Sprintf(
-    "%d",
-    time.Now().UnixNano(),
-),
+			"%d",
+			time.Now().UnixNano(),
+		),
 
 		MissionID: missionID,
 

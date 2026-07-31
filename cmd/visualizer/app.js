@@ -59,6 +59,8 @@ let dashboard = {
         reason: ""
     },
 
+    blockchain: null,
+
     domains: {}
 
 };
@@ -163,6 +165,26 @@ function processEvent(event) {
                 "Mission Created";
 
             break;
+
+case "BlockchainTransactionCreated":
+
+    dashboard.governance = {
+
+        ...dashboard.governance,
+
+        status: event.payload.status,
+
+        contract: event.payload.contract,
+
+        block: event.payload.block_number,
+
+        transaction: event.payload.transaction_id,
+
+    };
+
+    break;
+
+
 
         case "HierarchyCreated":
 

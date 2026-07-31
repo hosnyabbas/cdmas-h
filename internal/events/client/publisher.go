@@ -3,11 +3,12 @@ package client
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
-	"github.com/hosny/CDHMAS/internal/events"
 	"io"
 	"net/http"
 	"time"
+
+	"github.com/hosny/CDHMAS/internal/events"
+	"github.com/hosny/CDHMAS/internal/logger"
 )
 
 type HTTPPublisher struct {
@@ -22,18 +23,20 @@ func NewHTTPPublisher(url string) *HTTPPublisher {
 
 func (p *HTTPPublisher) Publish(event events.Event) error {
 
-	fmt.Println("HTTP CLIENT: marshal", event.Type)
+	logger.Debugf("HTTP marshal: %s", event.Type)
 
 	data, err := json.Marshal(event)
 	if err != nil {
+		logger.Errorf("Failed to marshal %s: %v", event.Type, err)
 		return err
 	}
-	fmt.Println(
-		"HTTP CLIENT: JSON SIZE",
-		len(data),
-		"TYPE",
+
+	logger.Debugf(
+		"HTTP payload: type=%s size=%d bytes",
 		event.Type,
+		len(data),
 	)
+
 	transport := &http.Transport{
 		DisableKeepAlives: true,
 	}
@@ -43,7 +46,7 @@ func (p *HTTPPublisher) Publish(event events.Event) error {
 		Timeout:   5 * time.Second,
 	}
 
-	fmt.Println("HTTP CLIENT: POST begin", event.Type)
+	logger.Debugf("HTTP POST begin: %s", event.Type)
 
 	resp, err := client.Post(
 		p.URL,
@@ -52,29 +55,24 @@ func (p *HTTPPublisher) Publish(event events.Event) error {
 	)
 
 	if err != nil {
-		fmt.Println("HTTP CLIENT ERROR:", err)
+		logger.Errorf(
+			"HTTP POST failed for %s: %v",
+			event.Type,
+			err,
+		)
 		return err
 	}
 
-	fmt.Println(
-		"HTTP STATUS:",
+	defer func() {
+		_, _ = io.Copy(io.Discard, resp.Body)
+		_ = resp.Body.Close()
+	}()
+
+	logger.Debugf(
+		"HTTP POST completed: %s status=%d",
+		event.Type,
 		resp.StatusCode,
 	)
-
-	fmt.Println("HTTP CLIENT: POST returned", event.Type, err)
-
-	if err != nil {
-		return err
-	}
-
-	_, _ = io.Copy(io.Discard, resp.Body)
-
-	err = resp.Body.Close()
-	if err != nil {
-		return err
-	}
-
-	fmt.Println("HTTP CLIENT: body closed", event.Type)
 
 	return nil
 }
