@@ -37,6 +37,18 @@ type Service struct {
 
 const MaxReorganizationRetries = 3
 
+func (s *Service) publishRejection(reason string) {
+
+	s.EventBus.Publish(
+		events.NewEvent(
+			events.ReorganizationRejected,
+			s.MissionID,
+			"ReorganizationService",
+			reason,
+		),
+	)
+}
+
 func (s *Service) HandleSituationUpdate(
 	event events.Event,
 ) {
@@ -169,6 +181,10 @@ func (s *Service) HandleSituationUpdate(
 			err,
 		)
 
+		s.publishRejection(
+			err.Error(),
+		)
+
 		return
 	}
 
@@ -187,6 +203,10 @@ func (s *Service) HandleSituationUpdate(
 			err,
 		)
 
+		s.publishRejection(
+			err.Error(),
+		)
+
 		return
 	}
 
@@ -202,6 +222,9 @@ func (s *Service) HandleSituationUpdate(
 			err,
 		)
 
+		s.publishRejection(
+			err.Error(),
+		)
 		return
 	}
 
@@ -214,6 +237,10 @@ func (s *Service) HandleSituationUpdate(
 		fmt.Println(
 			"Activation policy rejected:",
 			err,
+		)
+
+		s.publishRejection(
+			err.Error(),
 		)
 
 		return

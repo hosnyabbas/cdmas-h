@@ -16,7 +16,7 @@ const (
 	DomainActivated EventType = "DomainActivated"
 
     DomainAlreadyActive EventType = "DomainAlreadyActive"
-	
+
 	DomainDeactivated EventType = "DomainDeactivated"
 
 	CoordinatorChanged EventType = "CoordinatorChanged"
@@ -40,6 +40,8 @@ const (
 	ReorganizationStarted EventType = "ReorganizationStarted"
 
 	ReorganizationCompleted EventType = "ReorganizationCompleted"
+
+	ReorganizationRejected EventType = "ReorganizationRejected"
 
 	PolicyApproved EventType = "PolicyApproved"
 
