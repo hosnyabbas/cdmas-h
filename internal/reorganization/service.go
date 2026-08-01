@@ -71,6 +71,7 @@ func (s *Service) HandleSituationUpdate(
 		event.Type,
 	)
 
+	s.MissionID = event.MissionID
 	prompt := BuildPrompt(
 		s.DomainRegistry.IDs(),
 		s.AgentRegistry.Roles(),
@@ -147,6 +148,15 @@ func (s *Service) HandleSituationUpdate(
 		fmt.Println(
 			"TRE failed after retries:",
 			parseErr,
+		)
+
+		s.EventBus.Publish(
+			events.NewEvent(
+				events.ReorganizationRejected,
+				event.MissionID,
+				"TRE",
+				parseErr.Error(),
+			),
 		)
 
 		return

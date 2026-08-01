@@ -1,0 +1,12 @@
+campaign:
+  name: cdmas-h-baseline
+
+  repetitions: 30
+
+  random_scenarios: true
+
+  scenarios:
+    - S1
+    - S2
+    - S3
+    - S4

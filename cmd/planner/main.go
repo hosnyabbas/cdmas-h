@@ -3,12 +3,12 @@ package main
 import (
 	"fmt"
 	"github.com/hosny/CDHMAS/internal/events"
+	"github.com/hosny/CDHMAS/internal/experiment"
 	"github.com/hosny/CDHMAS/internal/hierarchy"
-	"github.com/hosny/CDHMAS/internal/simulation"
-	"log"
-	
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/metrics"
+	"github.com/hosny/CDHMAS/internal/simulation"
+	"log"
 
 	"github.com/hosny/CDHMAS/internal/validator" // definitely still needed
 )
@@ -181,15 +181,6 @@ func main() {
 	// /////////////////////////////////////
 	fmt.Println("\n===== AUTONOMOUS EXPERIMENT GENERATION =====")
 
-	experimentConfig, err :=
-		simulation.LoadExperimentConfig(
-			"configs/experiment.yaml",
-		)
-
-	if err != nil {
-		log.Fatal(err)
-	}
-
 	scenarioConfig, err :=
 		simulation.LoadScenarios(
 			"configs/scenarios.yaml",
@@ -210,11 +201,23 @@ func main() {
 			generator,
 		)
 
-	runner.RunExperiment(
-		experimentConfig,
-		scenarioConfig,
-	)
+	campaignConfig, err :=
+		experiment.LoadCampaign(
+			"experiments/campaign.yaml",
+		)
 
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	campaign :=
+		experiment.NewCampaign(
+			campaignConfig,
+			runner,
+			eventBus,
+		)
+
+	campaign.Run()
 	//////////////////////////////////////
 
 	//------------------------------------------------------------

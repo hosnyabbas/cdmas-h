@@ -25,7 +25,7 @@ func (b *Bus) Subscribe() <-chan Event {
 	b.mutex.Lock()
 	defer b.mutex.Unlock()
 
-	ch := make(chan Event, 20)
+	ch := make(chan Event, 200)
 
 	b.subscribers = append(
 		b.subscribers,
