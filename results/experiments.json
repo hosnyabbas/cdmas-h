@@ -1,0 +1,50 @@
+[
+  {
+    "experiment_id": "EXP-001",
+    "timestamp": "2026-08-01T18:58:56+03:00",
+    "mission": "Explosion emergency",
+    "success": true,
+    "first_pass_accepted": true,
+    "repairs": 0,
+    "retries": 1,
+    "planning_time": "13.236085358s",
+    "llm_latency": "4.999833367s",
+    "blockchain_latency": "2.028208448s",
+    "hierarchy_latency": "92.789µs",
+    "total_latency": "13.236085358s",
+    "transaction_id": "3ab35e61c0d5033b55ba662f38c514ee231ae96480484b36f23057d355a11226",
+    "block_number": 65
+  },
+  {
+    "experiment_id": "EXP-002",
+    "timestamp": "2026-08-01T18:59:49+03:00",
+    "mission": "Explosion emergency",
+    "success": true,
+    "first_pass_accepted": false,
+    "repairs": 2,
+    "retries": 1,
+    "planning_time": "14.740376595s",
+    "llm_latency": "5.481685098s",
+    "blockchain_latency": "2.027910681s",
+    "hierarchy_latency": "99.802µs",
+    "total_latency": "14.740376595s",
+    "transaction_id": "7248cd0e11f176366e846ff7391df6d84410ecf52a736ae7cba011c8549d305f",
+    "block_number": 68
+  },
+  {
+    "experiment_id": "EXP-003",
+    "timestamp": "2026-08-01T19:01:08+03:00",
+    "mission": "Explosion emergency",
+    "success": true,
+    "first_pass_accepted": false,
+    "repairs": 2,
+    "retries": 0,
+    "planning_time": "9.78683965s",
+    "llm_latency": "7.756843146s",
+    "blockchain_latency": "2.029644604s",
+    "hierarchy_latency": "87.589µs",
+    "total_latency": "9.78683965s",
+    "transaction_id": "1f1c84cebf3cf0d4fd192c566114c980a420b590cf3328acee8dc8d4cbdf3ec5",
+    "block_number": 73
+  }
+]

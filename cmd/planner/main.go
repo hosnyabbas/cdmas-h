@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/hosny/CDHMAS/internal/hierarchy"
-	"github.com/hosny/CDHMAS/internal/intelligence"
+	// "github.com/hosny/CDHMAS/internal/intelligence"
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/metrics"
     
@@ -52,20 +52,24 @@ func main() {
 	// Autonomous Event-Driven Organization Intelligence
 	//------------------------------------------------------------
 
-	service := intelligence.NewOrganizationService(
-		client,
-		domainRegistry.IDs(),
-		agentRegistry.Roles(),
-		domainRegistry,
-		agentRegistry,
-	)
+	// service := intelligence.NewOrganizationService(
+	// 	client,
+	// 	domainRegistry.IDs(),
+	// 	agentRegistry.Roles(),
+	// 	domainRegistry,
+	// 	agentRegistry,
+	// )
 
-	organizationSubscriber :=
-		intelligence.NewSubscriber(
-			eventBus,
-			service,
-		)
-	organizationSubscriber.Start()
+	/*
+organizationSubscriber :=
+        intelligence.NewSubscriber(
+                eventBus,
+                service,
+        )
+organizationSubscriber.Start()
+
+fmt.Println("✓ Organization Intelligence Subscriber started")
+*/
 
 	//subscriber.Start()
 

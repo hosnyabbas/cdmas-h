@@ -1,14 +1,15 @@
 package reorganization
 
 import (
-	"encoding/json"
 	"fmt"
+	"time"
 
 	"github.com/hosny/CDHMAS/internal/blockchain"
 	"github.com/hosny/CDHMAS/internal/config"
 	"github.com/hosny/CDHMAS/internal/events"
 	"github.com/hosny/CDHMAS/internal/hierarchy"
 	"github.com/hosny/CDHMAS/internal/llm"
+	"github.com/hosny/CDHMAS/internal/metrics"
 	"github.com/hosny/CDHMAS/internal/policy"
 	"github.com/hosny/CDHMAS/internal/validator"
 )
@@ -33,9 +34,14 @@ type Service struct {
 	MissionID string
 }
 
+const MaxReorganizationRetries = 3
+
 func (s *Service) HandleSituationUpdate(
 	event events.Event,
 ) {
+
+	totalTimer := metrics.NewTimer()
+	startTime := time.Now()
 
 	fmt.Println(
 		"Reorganization service received:",
@@ -51,45 +57,97 @@ func (s *Service) HandleSituationUpdate(
 			event.Payload,
 		),
 	)
+	// ////////////////////////////////////////
+	var intent *llm.ReorganizationIntent
 
-	answer, err :=
-		s.Client.Generate(prompt)
+	var parseErr error
 
-	if err != nil {
+	var err error
+
+	var attemptsUsed int
+
+	var llmLatency time.Duration
+
+	var blockchainLatency time.Duration
+
+	var hierarchyLatency time.Duration
+
+	for attempt := 1; attempt <= MaxReorganizationRetries; attempt++ {
 
 		fmt.Println(
-			"LLM reorganization error:",
-			err,
+			"TRE LLM Attempt",
+			attempt,
+			"/",
+			MaxReorganizationRetries,
 		)
 
-		return
-	}
+		llmStart := time.Now()
 
-	var intent llm.ReorganizationIntent
+		llmTimer := metrics.NewTimer()
 
-	err =
-		json.Unmarshal(
-			[]byte(answer),
-			&intent,
+		answer, err := s.Client.Generate(prompt)
+
+		llmLatency = llmTimer.Elapsed()
+
+		if err != nil {
+
+			fmt.Println(
+				"LLM reorganization error:",
+				err,
+			)
+
+			continue
+		}
+
+		intent, parseErr =
+			llm.ParseReorganizationIntent(answer)
+
+		fmt.Println(
+			"TRE LLM latency:",
+			time.Since(llmStart),
 		)
+		if parseErr == nil {
 
-	if err != nil {
+			attemptsUsed = attempt
+
+			break
+		}
 
 		fmt.Println(
 			"Invalid reorganization JSON:",
-			err,
+			parseErr,
+		)
+	}
+
+	if parseErr != nil {
+
+		fmt.Println(
+			"TRE failed after retries:",
+			parseErr,
 		)
 
 		return
 	}
 
+	////////////////////////////////////////////
+
+	repairs := validator.RepairIntent(
+		intent,
+		s.AgentRegistry,
+	)
+
+	fmt.Println(
+		"TRE repairs:",
+		repairs,
+	)
+
 	fmt.Println(
 		"Generated reorganization:",
-		intent,
+		*intent,
 	)
 
 	err = validator.ValidateIntent(
-		intent,
+		*intent,
 		s.DomainRegistry,
 	)
 
@@ -108,7 +166,7 @@ func (s *Service) HandleSituationUpdate(
 	)
 
 	err = s.PolicyEngine.ValidateOrganization(
-		intent,
+		*intent,
 	)
 
 	if err != nil {
@@ -122,7 +180,7 @@ func (s *Service) HandleSituationUpdate(
 	}
 
 	err = s.PolicyEngine.ValidateCoordinator(
-		intent,
+		*intent,
 		"Evacuation",
 	)
 
@@ -137,7 +195,7 @@ func (s *Service) HandleSituationUpdate(
 	}
 
 	err = s.PolicyEngine.ValidateActivation(
-		intent,
+		*intent,
 	)
 
 	if err != nil {
@@ -154,17 +212,19 @@ func (s *Service) HandleSituationUpdate(
 		"✓ Policy validation completed",
 	)
 
+	governanceStart := time.Now()
+	blockchainTimer := metrics.NewTimer()
 	decision, err :=
-        s.Governance.ApproveReorganization(
+		s.Governance.ApproveReorganization(
 			blockchain.GovernanceRequest{
 
 				MissionID: s.MissionID,
 
 				Action: "DynamicReorganization",
 
-				Proposal: intent,
+				Proposal: *intent,
 			},
-			intent,
+			*intent,
 		)
 
 	if err != nil {
@@ -187,13 +247,20 @@ func (s *Service) HandleSituationUpdate(
 	}
 
 	fmt.Println(
+		"Blockchain governance latency:",
+		time.Since(governanceStart),
+	)
+	blockchainLatency = blockchainTimer.Elapsed()
+	fmt.Println(
 		"✓ Blockchain approved:",
 		decision.TransactionID,
 	)
 
+	hierarchyStart := time.Now()
+	hierarchyTimer := metrics.NewTimer()
 	err = hierarchy.ApplyReorganization(
 		s.Hierarchy,
-		intent,
+		*intent,
 		s.AgentRegistry,
 		s.Policies,
 		s.EventBus,
@@ -212,6 +279,54 @@ func (s *Service) HandleSituationUpdate(
 
 	fmt.Println(
 		"✓ Hierarchy reorganized",
+	)
+	hierarchyLatency = hierarchyTimer.Elapsed()
+
+	totalLatency := totalTimer.Elapsed()
+
+	fmt.Println(
+		"Total reorganization latency:",
+		totalLatency,
+	)
+
+	result := metrics.NewTREExperimentResult(
+		metrics.NextExperimentID(
+			"results/experiments.json",
+		),
+		"Explosion emergency",
+		true,
+		len(repairs) == 0,
+		len(repairs),
+		attemptsUsed-1,
+		totalLatency,
+		llmLatency,
+		blockchainLatency,
+		hierarchyLatency,
+		decision.TransactionID,
+		decision.BlockNumber,
+	)
+
+	err = metrics.SaveExperimentResult(
+		"results/experiments.json",
+		result,
+	)
+
+	if err != nil {
+
+		fmt.Println(
+			"Failed saving experiment result:",
+			err,
+		)
+	}
+
+	fmt.Println(
+		"Hierarchy update latency:",
+		time.Since(hierarchyStart),
+	)
+
+	fmt.Println(
+		"Total reorganization latency:",
+		time.Since(startTime),
 	)
 
 }

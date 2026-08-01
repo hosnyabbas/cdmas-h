@@ -70,10 +70,22 @@ Return JSON format:
 Rules:
 
 - Use only available domains.
+- The coordinator field must be a DOMAIN name, not a role name.
+- Example: "EvacuationManagement" is valid.
+- Example: "EvacuationCoordinator" is invalid.
 - Every activated domain must have at least one role.
 - Role domain must match activated domain.
 - Exactly one coordinator must exist.
 - Do not invent roles or domains.
+
+JSON output constraints:
+
+- Return ONLY the JSON object.
+- Do not include explanations before or after JSON.
+- Do not add IDs, UUIDs, timestamps, or metadata.
+- The coordinator field must contain only a domain name or an empty string.
+- Do not append any text after the closing brace }.
+- Ensure the JSON is syntactically valid and can be parsed by json.Unmarshal().
 
 `)
 

@@ -7,6 +7,8 @@ import (
 )
 
 type ExperimentResult struct {
+	ExperimentID string `json:"experiment_id"`
+
 	Timestamp string `json:"timestamp"`
 
 	Mission string `json:"mission"`
@@ -20,6 +22,18 @@ type ExperimentResult struct {
 	Retries int `json:"retries"`
 
 	PlanningTime string `json:"planning_time"`
+
+	LLMLatency string `json:"llm_latency"`
+
+	BlockchainLatency string `json:"blockchain_latency"`
+
+	HierarchyLatency string `json:"hierarchy_latency"`
+
+	TotalLatency string `json:"total_latency"`
+
+	TransactionID string `json:"transaction_id"`
+
+	BlockNumber uint64 `json:"block_number"`
 }
 
 func SaveExperimentResult(
@@ -89,5 +103,53 @@ func NewExperimentResult(
 		Retries: retries,
 
 		PlanningTime: duration.String(),
+	}
+}
+
+func NewTREExperimentResult(
+	experimentID string,
+	mission string,
+	success bool,
+	firstPass bool,
+	repairs int,
+	retries int,
+	total time.Duration,
+	llm time.Duration,
+	blockchain time.Duration,
+	hierarchy time.Duration,
+	transactionID string,
+	blockNumber uint64,
+) ExperimentResult {
+
+	return ExperimentResult{
+
+		Timestamp: time.Now().
+			Format(time.RFC3339),
+
+		ExperimentID: experimentID,
+
+		Mission: mission,
+
+		Success: success,
+
+		FirstPassAccepted: firstPass,
+
+		Repairs: repairs,
+
+		Retries: retries,
+
+		PlanningTime: total.String(),
+
+		LLMLatency: llm.String(),
+
+		BlockchainLatency: blockchain.String(),
+
+		HierarchyLatency: hierarchy.String(),
+
+		TotalLatency: total.String(),
+
+		TransactionID: transactionID,
+
+		BlockNumber: blockNumber,
 	}
 }

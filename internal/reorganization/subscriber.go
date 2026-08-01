@@ -27,13 +27,11 @@ func (s *Subscriber) Start() {
 
 		for event := range ch {
 
-			if event.Type ==
-				events.SituationUpdated {
+			if event.Type == events.SituationCreated ||
+        event.Type == events.SituationUpdated {
 
-				s.service.HandleSituationUpdate(
-					event,
-				)
-			}
+        s.service.HandleSituationUpdate(event)
+}
 		}
 
 	}()

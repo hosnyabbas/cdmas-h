@@ -56,12 +56,25 @@ func ApplyReorganization(
 		}
 
 		if exists {
-			continue
-		}
+
+    bus.Publish(
+        events.NewEvent(
+            events.DomainAlreadyActive,
+            missionID,
+            "HierarchyEngine",
+            events.DomainPayload{
+                Domain: domain,
+            },
+        ),
+    )
+
+    continue
+}
 
 		node := Node{
-			Domain: domain,
-		}
+    Domain: domain,
+    Agents: []AgentNode{},
+}
 
 		// Add agents based on requested roles
 		for _, role := range intent.RequiredRoles {
@@ -113,7 +126,14 @@ func ApplyReorganization(
 
 		}
 	}
-
+bus.Publish(
+    events.NewEvent(
+        events.HierarchyUpdated,
+        missionID,
+        "HierarchyEngine",
+        *h,
+    ),
+)
 	bus.Publish(
 		events.NewEvent(
 			events.ReorganizationCompleted,
@@ -123,6 +143,7 @@ func ApplyReorganization(
 		),
 	)
 
+	
 	return nil
 }
 

@@ -15,6 +15,8 @@ const (
 
 	DomainActivated EventType = "DomainActivated"
 
+    DomainAlreadyActive EventType = "DomainAlreadyActive"
+	
 	DomainDeactivated EventType = "DomainDeactivated"
 
 	CoordinatorChanged EventType = "CoordinatorChanged"
@@ -45,7 +47,7 @@ const (
 
 	BlockchainApproved EventType = "BlockchainApproved"
 
-	BlockchainRejected           EventType = "BlockchainRejected"
+	BlockchainRejected EventType = "BlockchainRejected"
 
 	BlockchainTransactionCreated EventType = "BlockchainTransactionCreated"
 

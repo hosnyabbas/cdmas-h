@@ -9,8 +9,11 @@ document.getElementById("timeline");
 const status =
 document.getElementById("status");
 
-const hierarchyView =
-document.getElementById("hierarchy");
+const hierarchyContainer =
+document.getElementById("hierarchy-container");
+
+const hierarchySVG =
+document.getElementById("hierarchy-svg");
 
 const missionInfo =
 document.getElementById("mission-info");
@@ -23,6 +26,11 @@ document.getElementById("event-filter");
 
 let selectedFilter = "All";
 let eventSequence = 0;
+
+window.onload = () => {
+    initializeGraph();
+};
+
 filter.onchange = function () {
 
     selectedFilter = filter.value;
@@ -149,6 +157,50 @@ function addEvent(event) {
     timeline.scrollTop = 0;
 }
 
+function loadHierarchy(payload) {
+
+    dashboard.mission = payload.mission;
+
+    dashboard.phase = "Hierarchy Updated";
+
+    dashboard.domains = {};
+
+    dashboard.activeAgents = 0;
+
+    dashboard.coordinator = "";
+
+    const nodes = payload.nodes ?? [];
+
+    nodes.forEach(node => {
+
+        dashboard.domains[node.domain] = {
+
+            coordinator: node.coordinator,
+
+            agents: node.agents ?? []
+
+        };
+
+        if (node.coordinator) {
+
+            dashboard.coordinator = node.domain;
+
+        }
+
+        dashboard.activeAgents +=
+            (node.agents ?? []).length;
+
+    });
+
+    dashboard.activeDomains =
+        Object.keys(dashboard.domains).length;
+
+    updateHierarchyGraph(payload);
+
+}
+
+
+
 function processEvent(event) {
 
     switch (event.type) {
@@ -186,65 +238,25 @@ case "BlockchainTransactionCreated":
 
 
 
-        case "HierarchyCreated":
+   case "HierarchyCreated":
 
     console.log(
         "HierarchyCreated payload:",
         JSON.stringify(event.payload, null, 2)
     );
 
+    loadHierarchy(event.payload);
 
-    dashboard.mission =
-        event.payload.mission;
+    break;
 
+case "HierarchyUpdated":
 
-    dashboard.phase =
-        "Hierarchy Created";
+    console.log(
+        "HierarchyUpdated payload:",
+        JSON.stringify(event.payload, null, 2)
+    );
 
-
-    dashboard.domains = {};
-
-    dashboard.activeAgents = 0;
-
-    dashboard.coordinator = "";
-
-
-    const nodes =
-        event.payload.nodes ?? [];
-
-
-    nodes.forEach(node => {
-
-
-        dashboard.domains[node.domain] = {
-
-            coordinator: node.coordinator,
-
-            agents: node.agents ?? []
-
-        };
-
-
-        if (node.coordinator) {
-
-            dashboard.coordinator =
-                node.domain;
-
-        }
-
-
-        dashboard.activeAgents +=
-            (node.agents ?? []).length;
-
-
-    });
-
-
-    dashboard.activeDomains =
-        Object.keys(
-            dashboard.domains
-        ).length;
-
+    loadHierarchy(event.payload);
 
     break;
 
@@ -519,132 +531,9 @@ function renderBlockchainInfo() {
 
 function renderHierarchy() {
 
-    let html = "";
-
-    html += `
-        <div class="mission-title">
-            <b>Mission:</b>
-            ${dashboard.mission}
-        </div>
-    `;
-
-
-    html += `
-        <div class="domains-container">
-    `;
-
-
-    for (let domain in dashboard.domains) {
-
-
-        const d =
-            dashboard.domains[domain];
-
-
-        let domainClass =
-            getDomainClass(domain);
-
-
-
-        html +=
-        `
-        <div class="domain-card ${domainClass}
-            ${d.coordinator ? "coordinator" : ""}">
-
-
-            <div class="domain-header">
-
-                ${d.coordinator ? "⭐ " : ""}
-
-                ${getDomainIcon(domain)}
-                ${domain}
-
-            </div>
-
-
-            ${
-                d.coordinator
-                ?
-                `<div class="coordinator-label">
-                    Coordinator Domain
-                 </div>`
-                :
-                ""
-            }
-
-
-            <div class="agents">
-
-        `;
-
-
-
-        d.agents.forEach(agent => {
-
-
-            html +=
-            `
-            <div class="agent-card">
-
-                <b>${agent.id}</b>
-
-                <br>
-
-                ${agent.name}
-
-                <br>
-
-                <span>
-                    ${agent.role}
-                </span>
-
-            </div>
-            `;
-
-
-        });
-
-
-
-        html +=
-        `
-            </div>
-
-        </div>
-        `;
-
-
-    }
-
-
-    html +=
-    `
-        </div>
-    `;
-
-
-
-    if (
-        Object.keys(
-            dashboard.domains
-        ).length === 0
-    ){
-
-        html +=
-        `
-        <div class="empty">
-            No active domains
-        </div>
-        `;
-
-    }
-
-
-    hierarchyView.innerHTML =
-        html;
+    // D3 now owns hierarchy rendering.
 
 }
-
 
 
 function getDomainClass(domain){
@@ -769,6 +658,9 @@ function getEventIcon(type) {
         case "BlockchainRejected":
             return "🚫";
 
+        case "DomainAlreadyActive":
+            return "♻️";
+
         default:
             return "📌";
     }
@@ -850,6 +742,9 @@ function getEventName(type){
 
         case "DomainDeactivated":
             return "Domain Deactivated";
+
+        case "DomainAlreadyActive":
+            return "domain-active";    
 
         default:
             return type;

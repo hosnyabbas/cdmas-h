@@ -128,8 +128,9 @@ func (g *Governance) ApproveReorganization(
 	if err != nil {
 		return blockchain.GovernanceDecision{}, err
 	}
-
-	result, err := g.client.Contract.SubmitTransaction(
+	////////////////////////////////
+	receipt, err := SubmitTransaction(
+		g.client.Contract,
 		"ApproveHierarchyReorganization",
 		request.MissionID,
 		string(payload),
@@ -145,18 +146,31 @@ func (g *Governance) ApproveReorganization(
 		}, err
 	}
 
+	fmt.Println()
+	fmt.Println("========== FABRIC RECEIPT ==========")
+	fmt.Println("Transaction :", receipt.TransactionID)
+	fmt.Println("Status      :", receipt.Status)
+	fmt.Println("Block       :", receipt.BlockNumber)
+	fmt.Println("Successful  :", receipt.Successful)
+	fmt.Println("====================================")
+
 	return blockchain.GovernanceDecision{
 
-		Approved: true,
+		Approved: receipt.Successful,
 
-		Reason: string(result),
+		Reason: "Hierarchy reorganization approved",
+
+		TransactionID: receipt.TransactionID,
 
 		Timestamp: time.Now(),
 
+		BlockNumber: receipt.BlockNumber,
+
 		Contract: "OrganizationContract",
 
-		Status: "COMMITTED",
+		Status: receipt.Status,
 	}, nil
+	/////////////////////////////////////
 }
 
 func (g *Governance) PrintAudit() {
