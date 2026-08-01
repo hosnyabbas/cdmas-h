@@ -9,6 +9,10 @@ import (
 type ExperimentResult struct {
 	ExperimentID string `json:"experiment_id"`
 
+	ScenarioID string `json:"scenario_id"`
+
+	ScenarioName string `json:"scenario_name"`
+
 	Timestamp string `json:"timestamp"`
 
 	Mission string `json:"mission"`
@@ -108,6 +112,8 @@ func NewExperimentResult(
 
 func NewTREExperimentResult(
 	experimentID string,
+	scenarioID string,
+	scenarioName string,
 	mission string,
 	success bool,
 	firstPass bool,
@@ -127,6 +133,10 @@ func NewTREExperimentResult(
 			Format(time.RFC3339),
 
 		ExperimentID: experimentID,
+
+		ScenarioID: scenarioID,
+
+		ScenarioName: scenarioName,
 
 		Mission: mission,
 

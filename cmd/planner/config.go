@@ -5,6 +5,7 @@ import (
 
 	"github.com/hosny/CDHMAS/internal/config"
 	"github.com/hosny/CDHMAS/internal/policy"
+	"github.com/hosny/CDHMAS/internal/simulation"
 	"github.com/hosny/CDHMAS/internal/validator"
 )
 
@@ -13,6 +14,7 @@ type PlannerConfig struct {
 	AgentRegistry  *config.AgentRegistry
 	Policies       *policy.Policies
 	PolicyEngine   *policy.Engine
+	Scenarios      *simulation.ScenarioConfig
 }
 
 func LoadPlannerConfig() *PlannerConfig {
@@ -72,6 +74,14 @@ func LoadPlannerConfig() *PlannerConfig {
 		log.Fatal(err)
 	}
 
+	scenarioCfg, err := simulation.LoadScenarios(
+		"configs/scenarios.yaml",
+	)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	return &PlannerConfig{
 
 		DomainRegistry: domainRegistry,
@@ -81,5 +91,7 @@ func LoadPlannerConfig() *PlannerConfig {
 		Policies: policies,
 
 		PolicyEngine: policyEngine,
+
+		Scenarios: scenarioCfg,
 	}
 }

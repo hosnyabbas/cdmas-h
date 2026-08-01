@@ -11,6 +11,7 @@ import (
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/metrics"
 	"github.com/hosny/CDHMAS/internal/policy"
+	"github.com/hosny/CDHMAS/internal/simulation"
 	"github.com/hosny/CDHMAS/internal/validator"
 )
 
@@ -39,6 +40,16 @@ const MaxReorganizationRetries = 3
 func (s *Service) HandleSituationUpdate(
 	event events.Event,
 ) {
+
+	scenarioID := ""
+	scenarioName := ""
+
+	if scenario, ok := event.Payload.(simulation.Scenario); ok {
+
+		scenarioID = scenario.ID
+		scenarioName = scenario.Name
+
+	}
 
 	totalTimer := metrics.NewTimer()
 	startTime := time.Now()
@@ -293,7 +304,9 @@ func (s *Service) HandleSituationUpdate(
 		metrics.NextExperimentID(
 			"results/experiments.json",
 		),
-		"Explosion emergency",
+		scenarioID,
+		scenarioName,
+		scenarioName,
 		true,
 		len(repairs) == 0,
 		len(repairs),

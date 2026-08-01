@@ -1,0 +1,9 @@
+experiment:
+
+  mode: balanced
+
+  repetitions: 1
+
+  scenarios:
+    - S1
+    

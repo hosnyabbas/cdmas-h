@@ -1,0 +1,34 @@
+scenarios:
+
+  - id: S1
+    name: Explosion Emergency
+    severity: HIGH
+    event_type: SituationCreated
+    description: >
+      Explosion detected in an industrial area.
+      Multiple operational domains may be affected.
+      Immediate coordinated response may be required.
+
+  - id: S2
+    name: Wildfire Escalation
+    severity: CRITICAL
+    event_type: SituationCreated
+    description: >
+      Wildfire spreading rapidly toward populated areas.
+      Emergency response and cross-domain coordination may be required.
+
+  - id: S3
+    name: Medical Emergency
+    severity: HIGH
+    event_type: SituationCreated
+    description: >
+      Multiple casualties detected requiring emergency
+      medical response and resource coordination.
+
+  - id: S4
+    name: Traffic Infrastructure Failure
+    severity: MEDIUM
+    event_type: SituationCreated
+    description: >
+      Major transportation disruption detected affecting
+      emergency response routes.

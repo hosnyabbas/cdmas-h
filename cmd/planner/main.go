@@ -3,14 +3,13 @@ package main
 import (
 	"fmt"
 	"github.com/hosny/CDHMAS/internal/events"
-	"log"
-	"time"
-
 	"github.com/hosny/CDHMAS/internal/hierarchy"
-	// "github.com/hosny/CDHMAS/internal/intelligence"
+	"github.com/hosny/CDHMAS/internal/simulation"
+	"log"
+	
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/metrics"
-    
+
 	"github.com/hosny/CDHMAS/internal/validator" // definitely still needed
 )
 
@@ -25,7 +24,6 @@ func main() {
 
 	eventBus := infra.EventBus
 
-	
 	missionManager := infra.MissionManager
 
 	blockchainGovernance := infra.Governance
@@ -40,38 +38,12 @@ func main() {
 
 	cfg := LoadPlannerConfig()
 
-
 	domainRegistry := cfg.DomainRegistry
 	agentRegistry := cfg.AgentRegistry
 	policies := cfg.Policies
 	policyEngine := cfg.PolicyEngine
 
 	client := llm.NewOllamaClient()
-
-	//------------------------------------------------------------
-	// Autonomous Event-Driven Organization Intelligence
-	//------------------------------------------------------------
-
-	// service := intelligence.NewOrganizationService(
-	// 	client,
-	// 	domainRegistry.IDs(),
-	// 	agentRegistry.Roles(),
-	// 	domainRegistry,
-	// 	agentRegistry,
-	// )
-
-	/*
-organizationSubscriber :=
-        intelligence.NewSubscriber(
-                eventBus,
-                service,
-        )
-organizationSubscriber.Start()
-
-fmt.Println("✓ Organization Intelligence Subscriber started")
-*/
-
-	//subscriber.Start()
 
 	fmt.Println("✓ Organization Intelligence Subscriber started")
 
@@ -101,42 +73,23 @@ fmt.Println("✓ Organization Intelligence Subscriber started")
 	}
 	//////////////////////////////////////////////////////
 	currentMission := CreateMissionAndApprove(
-    proposal,
-    missionManager,
-    blockchainGovernance,
-    eventBus,
-)
+		proposal,
+		missionManager,
+		blockchainGovernance,
+		eventBus,
+	)
 
-if currentMission == nil {
-        log.Fatal("Mission creation aborted: blockchain governance rejected organization")
-}
-
+	if currentMission == nil {
+		log.Fatal("Mission creation aborted: blockchain governance rejected organization")
+	}
 
 	fmt.Println(
 		"✓ Organization proposal approved by blockchain governance",
 	)
 
 	///////////////////////////////////////////////////////////////////////
-	go func() {
 
-		time.Sleep(3 * time.Second)
-
-		fmt.Println("\n===== SIMULATING EXPLOSION EVENT =====")
-
-		appRuntime.Process(
-			events.NewEvent(
-				events.ExplosionDetected,
-				currentMission.ID,
-				"industrial-sensor",
-				events.OperationalPayload{
-					Severity:    "CRITICAL",
-					Description: "Explosion detected in energy infrastructure facility",
-				},
-			),
-		)
-
-	}()
-
+	////////////////////////////////////////////////////////////
 	fmt.Println(
 		"Mission ID:",
 		currentMission.ID,
@@ -162,7 +115,6 @@ if currentMission == nil {
 		"LLM Response Time: %v\n",
 		timer.Elapsed(),
 	)
-
 
 	//////////////////////////////////////////////////
 	hier, err := BuildHierarchy(
@@ -196,7 +148,6 @@ if currentMission == nil {
 		currentMission.ID,
 	)
 	////////////////////////////////////////////////////////////////
-	
 
 	//////////////////////////
 
@@ -227,6 +178,44 @@ if currentMission == nil {
 	}
 
 	fmt.Println("✓ Runtime agents activated")
+	// /////////////////////////////////////
+	fmt.Println("\n===== AUTONOMOUS EXPERIMENT GENERATION =====")
+
+	experimentConfig, err :=
+		simulation.LoadExperimentConfig(
+			"configs/experiment.yaml",
+		)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	scenarioConfig, err :=
+		simulation.LoadScenarios(
+			"configs/scenarios.yaml",
+		)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	generator :=
+		simulation.NewGenerator(
+			scenarioConfig,
+		)
+
+	runner :=
+		simulation.NewRunner(
+			eventBus,
+			generator,
+		)
+
+	runner.RunExperiment(
+		experimentConfig,
+		scenarioConfig,
+	)
+
+	//////////////////////////////////////
 
 	//------------------------------------------------------------
 	// STEP 3: Dynamic Reorganization
