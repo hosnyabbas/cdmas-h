@@ -9,7 +9,7 @@ import (
 func main() {
 
 	err := metrics.AnalyzeExperiments(
-		"results/experiments.json",
+		"experiments/reorganization_results.json",
 	)
 
 	if err != nil {

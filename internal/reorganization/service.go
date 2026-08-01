@@ -302,7 +302,7 @@ func (s *Service) HandleSituationUpdate(
 
 	result := metrics.NewTREExperimentResult(
 		metrics.NextExperimentID(
-			"results/experiments.json",
+			"experiments/results.json",
 		),
 		scenarioID,
 		scenarioName,
@@ -320,7 +320,7 @@ func (s *Service) HandleSituationUpdate(
 	)
 
 	err = metrics.SaveExperimentResult(
-		"results/experiments.json",
+		"experiments/results.json",
 		result,
 	)
 
