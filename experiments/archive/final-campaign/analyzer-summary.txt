@@ -1,0 +1,23 @@
+
+==============================
+ CDHMAS Experiment Summary
+==============================
+Experiments: 30
+Success Rate: 63.33%
+First Pass Acceptance: 40.00%
+Proposal Repair Rate: 46.67%
+Average Repairs per Repaired Proposal: 1.79
+Average Retries: 0.63
+
+Average LLM Latency: 5.276051917s
+Average Blockchain Latency: 1.284636584s
+Average Hierarchy Latency: 74.552µs
+Average Total Latency: 7.662485162s
+
+==============================
+ Failure Distribution
+==============================
+IntentValidation : 3
+ActivationPolicy : 8
+==============================
+
