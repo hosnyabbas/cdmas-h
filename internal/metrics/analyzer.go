@@ -32,11 +32,13 @@ func AnalyzeExperiments(path string) error {
 	}
 
 	var (
-		success   int
-		firstPass int
-		totalRepairs int
-        repairedExperiments int
-		retries   int
+		success             int
+		firstPass           int
+		totalRepairs        int
+		repairedExperiments int
+		retries             int
+
+		failureStages map[string]int
 
 		totalLatency      time.Duration
 		llmLatency        time.Duration
@@ -44,10 +46,14 @@ func AnalyzeExperiments(path string) error {
 		hierarchyLatency  time.Duration
 	)
 
+	failureStages = make(map[string]int)
+
 	for _, r := range results {
 
 		if r.Success {
 			success++
+		} else {
+			failureStages[r.Stage]++
 		}
 
 		if r.FirstPassAccepted {
@@ -56,9 +62,9 @@ func AnalyzeExperiments(path string) error {
 
 		totalRepairs += r.Repairs
 
-if r.Repairs > 0 {
-    repairedExperiments++
-}
+		if r.Repairs > 0 {
+			repairedExperiments++
+		}
 
 		retries += r.Retries
 
@@ -98,14 +104,14 @@ if r.Repairs > 0 {
 	)
 
 	fmt.Printf(
-    "Proposal Repair Rate: %.2f%%\n",
-    float64(repairedExperiments)/n*100,
-)
+		"Proposal Repair Rate: %.2f%%\n",
+		float64(repairedExperiments)/n*100,
+	)
 
-fmt.Printf(
-    "Average Repairs per Repaired Proposal: %.2f\n",
-    float64(totalRepairs)/float64(repairedExperiments),
-)
+	fmt.Printf(
+		"Average Repairs per Repaired Proposal: %.2f\n",
+		float64(totalRepairs)/float64(repairedExperiments),
+	)
 
 	fmt.Printf(
 		"Average Retries: %.2f\n",
@@ -133,6 +139,20 @@ fmt.Printf(
 		"Average Total Latency:",
 		totalDuration(totalLatency, n),
 	)
+
+	fmt.Println()
+
+	fmt.Println("==============================")
+	fmt.Println(" Failure Distribution")
+	fmt.Println("==============================")
+
+	for stage, count := range failureStages {
+		fmt.Println(
+			stage,
+			":",
+			count,
+		)
+	}
 
 	fmt.Println("==============================")
 	fmt.Println()

@@ -261,10 +261,9 @@ func main() {
 
 	err =
 		metrics.SaveExperimentResult(
-			"experiments/results.json",
+			"experiments/planner_results.json",
 			result,
 		)
-
 	if err != nil {
 
 		log.Println(

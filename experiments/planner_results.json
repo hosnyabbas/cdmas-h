@@ -1,0 +1,20 @@
+[
+  {
+    "experiment_id": "",
+    "scenario_id": "",
+    "scenario_name": "",
+    "timestamp": "2026-08-02T11:52:09+03:00",
+    "mission": "Detect wildfire and coordinate evacuation.",
+    "success": true,
+    "first_pass_accepted": true,
+    "repairs": 0,
+    "retries": 0,
+    "planning_time": "53.45396682s",
+    "llm_latency": "",
+    "blockchain_latency": "",
+    "hierarchy_latency": "",
+    "total_latency": "",
+    "transaction_id": "",
+    "block_number": 0
+  }
+]

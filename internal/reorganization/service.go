@@ -150,13 +150,17 @@ func (s *Service) HandleSituationUpdate(
 			parseErr,
 		)
 
-		s.EventBus.Publish(
-			events.NewEvent(
-				events.ReorganizationRejected,
-				event.MissionID,
-				"TRE",
-				parseErr.Error(),
-			),
+		s.saveFailedExperiment(
+			scenarioID,
+			scenarioName,
+			"LLM",
+			parseErr.Error(),
+			attemptsUsed,
+			0,
+			llmLatency,
+			0,
+			0,
+			totalTimer.Elapsed(),
 		)
 
 		return
@@ -191,8 +195,26 @@ func (s *Service) HandleSituationUpdate(
 			err,
 		)
 
-		s.publishRejection(
+		s.EventBus.Publish(
+			events.NewEvent(
+				events.ReorganizationRejected,
+				event.MissionID,
+				"TRE",
+				err.Error(),
+			),
+		)
+
+		s.saveFailedExperiment(
+			scenarioID,
+			scenarioName,
+			"IntentValidation",
 			err.Error(),
+			attemptsUsed,
+			len(repairs),
+			llmLatency,
+			0,
+			0,
+			totalTimer.Elapsed(),
 		)
 
 		return
@@ -213,8 +235,26 @@ func (s *Service) HandleSituationUpdate(
 			err,
 		)
 
-		s.publishRejection(
+		s.EventBus.Publish(
+			events.NewEvent(
+				events.ReorganizationRejected,
+				event.MissionID,
+				"TRE",
+				err.Error(),
+			),
+		)
+
+		s.saveFailedExperiment(
+			scenarioID,
+			scenarioName,
+			"OrganizationPolicy",
 			err.Error(),
+			attemptsUsed,
+			len(repairs),
+			llmLatency,
+			0,
+			0,
+			totalTimer.Elapsed(),
 		)
 
 		return
@@ -232,9 +272,28 @@ func (s *Service) HandleSituationUpdate(
 			err,
 		)
 
-		s.publishRejection(
-			err.Error(),
+		s.EventBus.Publish(
+			events.NewEvent(
+				events.ReorganizationRejected,
+				event.MissionID,
+				"TRE",
+				err.Error(),
+			),
 		)
+
+		s.saveFailedExperiment(
+			scenarioID,
+			scenarioName,
+			"CoordinatorPolicy",
+			err.Error(),
+			attemptsUsed,
+			len(repairs),
+			llmLatency,
+			0,
+			0,
+			totalTimer.Elapsed(),
+		)
+
 		return
 	}
 
@@ -249,8 +308,26 @@ func (s *Service) HandleSituationUpdate(
 			err,
 		)
 
-		s.publishRejection(
+		s.EventBus.Publish(
+			events.NewEvent(
+				events.ReorganizationRejected,
+				event.MissionID,
+				"TRE",
+				err.Error(),
+			),
+		)
+
+		s.saveFailedExperiment(
+			scenarioID,
+			scenarioName,
+			"ActivationPolicy",
 			err.Error(),
+			attemptsUsed,
+			len(repairs),
+			llmLatency,
+			0,
+			0,
+			totalTimer.Elapsed(),
 		)
 
 		return
@@ -262,15 +339,13 @@ func (s *Service) HandleSituationUpdate(
 
 	governanceStart := time.Now()
 	blockchainTimer := metrics.NewTimer()
+
 	decision, err :=
 		s.Governance.ApproveReorganization(
 			blockchain.GovernanceRequest{
-
 				MissionID: s.MissionID,
-
-				Action: "DynamicReorganization",
-
-				Proposal: *intent,
+				Action:    "DynamicReorganization",
+				Proposal:  *intent,
 			},
 			*intent,
 		)
@@ -282,13 +357,41 @@ func (s *Service) HandleSituationUpdate(
 			err,
 		)
 
+		s.saveFailedExperiment(
+			scenarioID,
+			scenarioName,
+			"BlockchainError",
+			err.Error(),
+			attemptsUsed,
+			len(repairs),
+			llmLatency,
+			blockchainTimer.Elapsed(),
+			0,
+			totalTimer.Elapsed(),
+		)
+
 		return
 	}
 
 	if !decision.Approved {
 
+		reason := "blockchain rejected reorganization"
+
 		fmt.Println(
-			"Blockchain rejected reorganization",
+			reason,
+		)
+
+		s.saveFailedExperiment(
+			scenarioID,
+			scenarioName,
+			"BlockchainRejected",
+			reason,
+			attemptsUsed,
+			len(repairs),
+			llmLatency,
+			blockchainTimer.Elapsed(),
+			0,
+			totalTimer.Elapsed(),
 		)
 
 		return
@@ -306,6 +409,7 @@ func (s *Service) HandleSituationUpdate(
 
 	hierarchyStart := time.Now()
 	hierarchyTimer := metrics.NewTimer()
+
 	err = hierarchy.ApplyReorganization(
 		s.Hierarchy,
 		*intent,
@@ -320,6 +424,19 @@ func (s *Service) HandleSituationUpdate(
 		fmt.Println(
 			"Hierarchy update failed:",
 			err,
+		)
+
+		s.saveFailedExperiment(
+			scenarioID,
+			scenarioName,
+			"HierarchyUpdate",
+			err.Error(),
+			attemptsUsed,
+			len(repairs),
+			llmLatency,
+			blockchainLatency,
+			0,
+			totalTimer.Elapsed(),
 		)
 
 		return
@@ -379,4 +496,49 @@ func (s *Service) HandleSituationUpdate(
 		time.Since(startTime),
 	)
 
+}
+
+func (s *Service) saveFailedExperiment(
+	scenarioID string,
+	scenarioName string,
+	stage string,
+	reason string,
+	attemptsUsed int,
+	repairs int,
+	llmLatency time.Duration,
+	blockchainLatency time.Duration,
+	hierarchyLatency time.Duration,
+	totalLatency time.Duration,
+) {
+
+	result := metrics.NewTREExperimentResult(
+		metrics.NextExperimentID("experiments/results.json"),
+		scenarioID,
+		scenarioName,
+		scenarioName,
+		false, // success
+		false, // first pass
+		repairs,
+		attemptsUsed,
+		totalLatency,
+		llmLatency,
+		blockchainLatency,
+		hierarchyLatency,
+		"",
+		0,
+	)
+
+	result.Stage = stage
+	result.FailureReason = reason
+
+	if err := metrics.SaveExperimentResult(
+		"experiments/results.json",
+		result,
+	); err != nil {
+
+		fmt.Println(
+			"Failed saving experiment result:",
+			err,
+		)
+	}
 }

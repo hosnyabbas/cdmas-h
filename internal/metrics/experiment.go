@@ -19,6 +19,10 @@ type ExperimentResult struct {
 
 	Success bool `json:"success"`
 
+	FailureReason string `json:"failure_reason,omitempty"`
+
+	Stage string `json:"stage,omitempty"`
+
 	FirstPassAccepted bool `json:"first_pass_accepted"`
 
 	Repairs int `json:"repairs"`
