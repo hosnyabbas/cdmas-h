@@ -1,9 +1,2 @@
-experiment:
-
-  mode: balanced
-
-  repetitions: 1
-
-  scenarios:
-    - S1
-    
+campaign: baseline-qwen2.5-3b
+llm_model: qwen2.5:3b

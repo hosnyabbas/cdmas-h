@@ -1,0 +1,23 @@
+[
+  {
+    "experiment_id": "EXP-001",
+    "scenario_id": "S1",
+    "scenario_name": "Explosion Emergency",
+    "timestamp": "2026-08-02T13:24:57+03:00",
+    "mission": "Explosion Emergency",
+    "llm_model": "qwen2.5:3b",
+    "success": false,
+    "failure_reason": "activated domain \"TrafficManagement\" has no required operational roles",
+    "stage": "ActivationPolicy",
+    "first_pass_accepted": false,
+    "repairs": 2,
+    "retries": 1,
+    "planning_time": "7.496225762s",
+    "llm_latency": "7.49602099s",
+    "blockchain_latency": "0s",
+    "hierarchy_latency": "0s",
+    "total_latency": "7.496225762s",
+    "transaction_id": "",
+    "block_number": 0
+  }
+]

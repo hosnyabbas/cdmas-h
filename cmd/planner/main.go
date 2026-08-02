@@ -249,9 +249,12 @@ func main() {
 	plannerMetrics.RecordSuccess(
 		timer.Elapsed(),
 	)
+
 	result :=
 		metrics.NewExperimentResult(
 			proposal.Mission,
+			client.ModelName(),
+			metrics.DefaultExperimentCampaign,
 			true,
 			firstPass,
 			repairCount,

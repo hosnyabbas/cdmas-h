@@ -2,12 +2,17 @@ package metrics
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"time"
 )
 
+const DefaultExperimentCampaign = "baseline-qwen2.5-3b"
+
 type ExperimentResult struct {
 	ExperimentID string `json:"experiment_id"`
+
+	Campaign string `json:"campaign"`
 
 	ScenarioID string `json:"scenario_id"`
 
@@ -16,6 +21,8 @@ type ExperimentResult struct {
 	Timestamp string `json:"timestamp"`
 
 	Mission string `json:"mission"`
+
+	LLMModel string `json:"llm_model"`
 
 	Success bool `json:"success"`
 
@@ -78,16 +85,26 @@ func SaveExperimentResult(
 		return err
 	}
 
-	return os.WriteFile(
+	err = os.WriteFile(
 		path,
 		output,
 		0644,
 	)
 
+	if err != nil {
+		fmt.Println("WRITE ERROR:", err)
+	} else {
+		fmt.Println("Experiment result saved:", path)
+	}
+
+	return err
+
 }
 
 func NewExperimentResult(
 	mission string,
+	llmModel string,
+	campaign string,
 	success bool,
 	firstPass bool,
 	repairs int,
@@ -101,6 +118,10 @@ func NewExperimentResult(
 			Format(time.RFC3339),
 
 		Mission: mission,
+
+		LLMModel: llmModel,
+
+		Campaign: campaign,
 
 		Success: success,
 
@@ -119,6 +140,8 @@ func NewTREExperimentResult(
 	scenarioID string,
 	scenarioName string,
 	mission string,
+	llmModel string,
+	campaign string,
 	success bool,
 	firstPass bool,
 	repairs int,
@@ -143,6 +166,10 @@ func NewTREExperimentResult(
 		ScenarioName: scenarioName,
 
 		Mission: mission,
+
+		LLMModel: llmModel,
+
+		Campaign: campaign,
 
 		Success: success,
 

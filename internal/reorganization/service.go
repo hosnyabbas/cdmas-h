@@ -461,6 +461,8 @@ func (s *Service) HandleSituationUpdate(
 		scenarioID,
 		scenarioName,
 		scenarioName,
+		s.Client.ModelName(),
+		metrics.DefaultExperimentCampaign,
 		true,
 		len(repairs) == 0,
 		len(repairs),
@@ -516,6 +518,8 @@ func (s *Service) saveFailedExperiment(
 		scenarioID,
 		scenarioName,
 		scenarioName,
+		s.Client.ModelName(),
+		metrics.DefaultExperimentCampaign,
 		false, // success
 		false, // first pass
 		repairs,

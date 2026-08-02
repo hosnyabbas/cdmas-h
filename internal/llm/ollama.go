@@ -77,3 +77,11 @@ func (c *OllamaClient) Generate(prompt string) (string, error) {
 
 	return result.Response, nil
 }
+
+func (c *OllamaClient) GetModel() string {
+	return c.Model
+}
+
+func (c *OllamaClient) ModelName() string {
+	return c.Model
+}

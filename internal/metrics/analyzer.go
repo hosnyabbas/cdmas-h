@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"sort"
 	"time"
 )
 
@@ -30,6 +31,47 @@ func AnalyzeExperiments(path string) error {
 		fmt.Println("No experiments found")
 		return nil
 	}
+
+	models := make(map[string][]ExperimentResult)
+
+	for _, r := range results {
+
+		model := r.LLMModel
+
+		if model == "" {
+			model = "unknown"
+		}
+
+		models[model] = append(
+			models[model],
+			r,
+		)
+	}
+
+	var modelNames []string
+
+	for model := range models {
+		modelNames = append(modelNames, model)
+	}
+
+	sort.Strings(modelNames)
+
+	for _, model := range modelNames {
+
+		fmt.Println()
+		fmt.Println("==============================")
+		fmt.Println(" Model:", model)
+		fmt.Println("==============================")
+
+		analyzeModelResults(
+			models[model],
+		)
+	}
+
+	return nil
+}
+
+func analyzeModelResults(results []ExperimentResult) {
 
 	var (
 		success             int
@@ -157,7 +199,7 @@ func AnalyzeExperiments(path string) error {
 	fmt.Println("==============================")
 	fmt.Println()
 
-	return nil
+	
 }
 
 func totalDuration(
