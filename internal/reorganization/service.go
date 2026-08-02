@@ -18,6 +18,8 @@ import (
 type Service struct {
 	Client llm.Client
 
+	Campaign string
+
 	Hierarchy *hierarchy.Hierarchy
 
 	DomainRegistry *config.DomainRegistry
@@ -123,6 +125,9 @@ func (s *Service) HandleSituationUpdate(
 			continue
 		}
 
+		fmt.Println("RAW LLM RESPONSE:")
+        fmt.Println(answer)
+		
 		intent, parseErr =
 			llm.ParseReorganizationIntent(answer)
 
@@ -462,7 +467,7 @@ func (s *Service) HandleSituationUpdate(
 		scenarioName,
 		scenarioName,
 		s.Client.ModelName(),
-		metrics.DefaultExperimentCampaign,
+		s.Campaign,
 		true,
 		len(repairs) == 0,
 		len(repairs),
@@ -519,7 +524,7 @@ func (s *Service) saveFailedExperiment(
 		scenarioName,
 		scenarioName,
 		s.Client.ModelName(),
-		metrics.DefaultExperimentCampaign,
+		s.Campaign,
 		false, // success
 		false, // first pass
 		repairs,

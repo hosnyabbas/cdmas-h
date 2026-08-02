@@ -67,6 +67,26 @@ Return JSON format:
  "coordinator":""
 }
 
+IMPORTANT:
+Return ONLY JSON matching this exact schema.
+
+activate_domains must be an array of strings:
+[
+  "MedicalManagement",
+  "CommunicationManagement"
+]
+
+Do NOT use objects inside activate_domains.
+
+required_roles must contain objects:
+[
+ {
+   "role_name": "...",
+   "domain": "..."
+ }
+]
+
+
 Rules:
 
 - Use only available domains.

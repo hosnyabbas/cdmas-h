@@ -23,11 +23,11 @@ type ollamaResponse struct {
 	Response string `json:"response"`
 }
 
-func NewOllamaClient() *OllamaClient {
-	return &OllamaClient{
-		URL:   "http://localhost:11434/api/generate",
-		Model: "qwen2.5:3b",
-	}
+func NewOllamaClient(model string) *OllamaClient {
+        return &OllamaClient{
+                URL:   "http://localhost:11434/api/generate",
+                Model: model,
+        }
 }
 
 func (c *OllamaClient) Generate(prompt string) (string, error) {

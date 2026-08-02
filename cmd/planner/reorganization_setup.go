@@ -14,6 +14,7 @@ import (
 
 func SetupReorganization(
 	client llm.Client,
+	campaign string,
 	hier hierarchy.Hierarchy,
 	domainRegistry *config.DomainRegistry,
 	agentRegistry *config.AgentRegistry,
@@ -25,8 +26,8 @@ func SetupReorganization(
 ) {
 
 	service := &reorganization.Service{
-		Client: client,
-
+		Client:    client,
+		Campaign:  campaign,
 		Hierarchy: &hier,
 
 		DomainRegistry: domainRegistry,
@@ -36,7 +37,7 @@ func SetupReorganization(
 		PolicyEngine: policyEngine,
 
 		Governance: governance,
-		EventBus: eventBus,
+		EventBus:   eventBus,
 
 		MissionID: missionID,
 	}

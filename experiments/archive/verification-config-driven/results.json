@@ -1,0 +1,22 @@
+[
+  {
+    "experiment_id": "EXP-001",
+    "campaign": "baseline-qwen2.5-3b",
+    "scenario_id": "S3",
+    "scenario_name": "Medical Emergency",
+    "timestamp": "2026-08-02T13:55:57+03:00",
+    "mission": "Medical Emergency",
+    "llm_model": "qwen2.5:3b",
+    "success": true,
+    "first_pass_accepted": false,
+    "repairs": 2,
+    "retries": 0,
+    "planning_time": "8.363011544s",
+    "llm_latency": "6.333115287s",
+    "blockchain_latency": "2.029650709s",
+    "hierarchy_latency": "106.549µs",
+    "total_latency": "8.363011544s",
+    "transaction_id": "59de339fe2089ee8e4101997b799e186c4688747438a25ae2cd5c55151de60b7",
+    "block_number": 225
+  }
+]

@@ -7,8 +7,6 @@ import (
 	"time"
 )
 
-const DefaultExperimentCampaign = "baseline-qwen2.5-3b"
-
 type ExperimentResult struct {
 	ExperimentID string `json:"experiment_id"`
 

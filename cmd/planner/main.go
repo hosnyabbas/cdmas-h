@@ -2,15 +2,15 @@ package main
 
 import (
 	"fmt"
+	"github.com/hosny/CDHMAS/internal/config"
 	"github.com/hosny/CDHMAS/internal/events"
 	"github.com/hosny/CDHMAS/internal/experiment"
 	"github.com/hosny/CDHMAS/internal/hierarchy"
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/metrics"
 	"github.com/hosny/CDHMAS/internal/simulation"
-	"log"
-
 	"github.com/hosny/CDHMAS/internal/validator" // definitely still needed
+	"log"
 )
 
 const MaxProposalRetries = 3
@@ -43,7 +43,17 @@ func main() {
 	policies := cfg.Policies
 	policyEngine := cfg.PolicyEngine
 
-	client := llm.NewOllamaClient()
+	experimentCfg, err := config.LoadExperiment(
+		"configs/experiment.yaml",
+	)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	client := llm.NewOllamaClient(
+		experimentCfg.LLMModel,
+	)
 
 	fmt.Println("✓ Organization Intelligence Subscriber started")
 
@@ -138,6 +148,7 @@ func main() {
 	//////////////////////////////////////////////////////////////
 	SetupReorganization(
 		client,
+		experimentCfg.Campaign,
 		hier,
 		domainRegistry,
 		agentRegistry,
@@ -154,6 +165,11 @@ func main() {
 	fmt.Println("✓ Initial hierarchy validated")
 
 	// Validate hierarchy satisfies organizational proposal
+fmt.Println("=== Required Roles ===")
+for _, r := range proposal.RequiredRoles {
+    fmt.Printf("%s -> %s\n", r.Domain, r.RoleName)
+}
+
 	err = validator.ValidateOrganizationConsistency(
 		hier,
 		proposal,
@@ -254,7 +270,7 @@ func main() {
 		metrics.NewExperimentResult(
 			proposal.Mission,
 			client.ModelName(),
-			metrics.DefaultExperimentCampaign,
+			experimentCfg.Campaign,
 			true,
 			firstPass,
 			repairCount,
