@@ -14,9 +14,14 @@ type OllamaClient struct {
 }
 
 type ollamaRequest struct {
-	Model  string `json:"model"`
-	Prompt string `json:"prompt"`
-	Stream bool   `json:"stream"`
+        Model   string        `json:"model"`
+        Prompt  string        `json:"prompt"`
+        Stream  bool          `json:"stream"`
+        Options ollamaOptions `json:"options"`
+}
+
+type ollamaOptions struct {
+        Temperature float64 `json:"temperature"`
 }
 
 type ollamaResponse struct {
@@ -33,10 +38,13 @@ func NewOllamaClient(model string) *OllamaClient {
 func (c *OllamaClient) Generate(prompt string) (string, error) {
 
 	reqBody := ollamaRequest{
-		Model:  c.Model,
-		Prompt: prompt,
-		Stream: false,
-	}
+        Model:  c.Model,
+        Prompt: prompt,
+        Stream: false,
+        Options: ollamaOptions{
+                Temperature: 0,
+        },
+}
 
 	jsonBody, err := json.Marshal(reqBody)
 	if err != nil {

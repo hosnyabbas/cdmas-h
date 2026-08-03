@@ -3,7 +3,7 @@ campaign:
 
   repetitions: 30
 
-  random_scenarios: true
+  random_scenarios: false
 
   scenarios:
     - S1

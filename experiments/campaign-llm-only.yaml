@@ -1,0 +1,12 @@
+campaign:
+  name: ablation-qwen2.5-3b-llm-only-final
+
+  repetitions: 30
+
+  random_scenarios: false
+
+  scenarios:
+    - S1
+    - S2
+    - S3
+    - S4

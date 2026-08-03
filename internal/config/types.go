@@ -10,6 +10,8 @@ type DomainsConfig struct {
 }
 
 type ExperimentConfig struct {
-	Campaign string `yaml:"campaign"`
-	LLMModel string `yaml:"llm_model"`
+	Campaign     string `yaml:"campaign"`
+	LLMModel     string `yaml:"llm_model"`
+	TREEnabled   bool   `yaml:"tre_enabled"`
+	CampaignFile string `yaml:"campaign_file"`
 }

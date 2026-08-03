@@ -13,6 +13,21 @@ func RepairIntent(
 	var repairs []string
 
 	//--------------------------------------------------
+	// Ensure reason exists
+	//--------------------------------------------------
+
+	if intent.Reason == "" {
+
+		intent.Reason =
+			"Autonomous reorganization generated from current mission situation"
+
+		repairs = append(
+			repairs,
+			"added missing reason",
+		)
+	}
+
+	//--------------------------------------------------
 	// Remove duplicate activated domains
 	//--------------------------------------------------
 
@@ -100,6 +115,42 @@ func RepairIntent(
 	}
 
 	//--------------------------------------------------
+	// Ensure every required role's domain is activated
+	//--------------------------------------------------
+
+	for _, role := range intent.RequiredRoles {
+
+		if role.Domain == "" {
+			continue
+		}
+
+		found := false
+
+		for _, domain := range intent.ActivateDomains {
+
+			if domain == role.Domain {
+
+				found = true
+				break
+			}
+		}
+
+		if !found {
+
+			intent.ActivateDomains = append(
+				intent.ActivateDomains,
+				role.Domain,
+			)
+
+			repairs = append(
+				repairs,
+				"activated domain "+role.Domain+
+					" required by role "+role.RoleName,
+			)
+		}
+	}
+
+	//--------------------------------------------------
 	// Remove domains that appear in both lists
 	//--------------------------------------------------
 
@@ -131,6 +182,32 @@ func RepairIntent(
 	}
 
 	intent.DeactivateDomains = filtered
+
+	//--------------------------------------------------
+	// Remove invalid role assignments
+	//--------------------------------------------------
+
+	validRoles := make([]llm.RoleAssignment, 0)
+
+	for _, role := range intent.RequiredRoles {
+
+		if role.RoleName == "" || role.Domain == "" {
+
+			repairs = append(
+				repairs,
+				"removed empty role assignment",
+			)
+
+			continue
+		}
+
+		validRoles = append(
+			validRoles,
+			role,
+		)
+	}
+
+	intent.RequiredRoles = validRoles
 
 	//--------------------------------------------------
 	// Ensure every activated domain has an operational role

@@ -18,7 +18,11 @@ import (
 type Service struct {
 	Client llm.Client
 
+	FeedbackGenerator FeedbackGenerator
+
 	Campaign string
+
+	TREEnabled bool
 
 	Hierarchy *hierarchy.Hierarchy
 
@@ -83,6 +87,8 @@ func (s *Service) HandleSituationUpdate(
 			event.Payload,
 		),
 	)
+
+	originalPrompt := prompt
 	// ////////////////////////////////////////
 	var intent *llm.ReorganizationIntent
 
@@ -101,7 +107,7 @@ func (s *Service) HandleSituationUpdate(
 	for attempt := 1; attempt <= MaxReorganizationRetries; attempt++ {
 
 		fmt.Println(
-			"TRE LLM Attempt",
+			"LLM Generation Attempt",
 			attempt,
 			"/",
 			MaxReorganizationRetries,
@@ -126,8 +132,8 @@ func (s *Service) HandleSituationUpdate(
 		}
 
 		fmt.Println("RAW LLM RESPONSE:")
-        fmt.Println(answer)
-		
+		fmt.Println(answer)
+
 		intent, parseErr =
 			llm.ParseReorganizationIntent(answer)
 
@@ -146,6 +152,24 @@ func (s *Service) HandleSituationUpdate(
 			"Invalid reorganization JSON:",
 			parseErr,
 		)
+
+		feedback := FeedbackFromError(parseErr)
+
+		fmt.Println("TRE Feedback:")
+		fmt.Println(feedback.Message)
+
+		for _, h := range feedback.Hints {
+			fmt.Println(" -", h)
+		}
+
+		prompt = s.FeedbackGenerator.RetryPrompt(
+			originalPrompt,
+			feedback,
+		)
+
+		fmt.Println("TRE Retry Prompt:")
+		fmt.Println(prompt)
+
 	}
 
 	if parseErr != nil {
@@ -173,21 +197,28 @@ func (s *Service) HandleSituationUpdate(
 
 	////////////////////////////////////////////
 
-	repairs := validator.RepairIntent(
-		intent,
-		s.AgentRegistry,
-	)
+	repairs := []string{}
 
-	fmt.Println(
-		"TRE repairs:",
-		repairs,
-	)
+	if s.TREEnabled {
+
+		repairs = validator.RepairIntent(
+			intent,
+			s.AgentRegistry,
+		)
+
+		fmt.Println(
+			"TRE repairs:",
+			repairs,
+		)
+
+	}
 
 	fmt.Println(
 		"Generated reorganization:",
 		*intent,
 	)
 
+	// //////////////////////////////////////
 	err = validator.ValidateIntent(
 		*intent,
 		s.DomainRegistry,
@@ -199,7 +230,7 @@ func (s *Service) HandleSituationUpdate(
 			"Intent validation failed:",
 			err,
 		)
-
+		////////////////////////////////////////////////////////
 		s.EventBus.Publish(
 			events.NewEvent(
 				events.ReorganizationRejected,
@@ -343,6 +374,7 @@ func (s *Service) HandleSituationUpdate(
 	)
 
 	governanceStart := time.Now()
+
 	blockchainTimer := metrics.NewTimer()
 
 	decision, err :=
@@ -528,7 +560,7 @@ func (s *Service) saveFailedExperiment(
 		false, // success
 		false, // first pass
 		repairs,
-		attemptsUsed,
+		attemptsUsed-1,
 		totalLatency,
 		llmLatency,
 		blockchainLatency,

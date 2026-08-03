@@ -1,6 +1,7 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 
 	"github.com/hosny/CDHMAS/internal/metrics"
@@ -8,8 +9,16 @@ import (
 
 func main() {
 
-	err := metrics.AnalyzeExperiments(
+	file := flag.String(
+		"file",
 		"experiments/results.json",
+		"experiment results JSON file",
+	)
+
+	flag.Parse()
+
+	err := metrics.AnalyzeExperiments(
+		*file,
 	)
 
 	if err != nil {

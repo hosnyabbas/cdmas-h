@@ -15,6 +15,7 @@ import (
 func SetupReorganization(
 	client llm.Client,
 	campaign string,
+	treEnabled bool,
 	hier hierarchy.Hierarchy,
 	domainRegistry *config.DomainRegistry,
 	agentRegistry *config.AgentRegistry,
@@ -27,7 +28,10 @@ func SetupReorganization(
 
 	service := &reorganization.Service{
 		Client:    client,
+		FeedbackGenerator: &reorganization.SemanticFeedbackGenerator{},
 		Campaign:  campaign,
+		TREEnabled: treEnabled,
+
 		Hierarchy: &hier,
 
 		DomainRegistry: domainRegistry,

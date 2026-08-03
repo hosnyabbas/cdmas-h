@@ -149,6 +149,7 @@ func main() {
 	SetupReorganization(
 		client,
 		experimentCfg.Campaign,
+		experimentCfg.TREEnabled,
 		hier,
 		domainRegistry,
 		agentRegistry,
@@ -165,10 +166,10 @@ func main() {
 	fmt.Println("✓ Initial hierarchy validated")
 
 	// Validate hierarchy satisfies organizational proposal
-fmt.Println("=== Required Roles ===")
-for _, r := range proposal.RequiredRoles {
-    fmt.Printf("%s -> %s\n", r.Domain, r.RoleName)
-}
+	fmt.Println("=== Required Roles ===")
+	for _, r := range proposal.RequiredRoles {
+		fmt.Printf("%s -> %s\n", r.Domain, r.RoleName)
+	}
 
 	err = validator.ValidateOrganizationConsistency(
 		hier,
@@ -217,9 +218,15 @@ for _, r := range proposal.RequiredRoles {
 			generator,
 		)
 
+	campaignFile := experimentCfg.CampaignFile
+
+	if campaignFile == "" {
+		campaignFile = "experiments/campaign.yaml"
+	}
+
 	campaignConfig, err :=
 		experiment.LoadCampaign(
-			"experiments/campaign.yaml",
+			campaignFile,
 		)
 
 	if err != nil {

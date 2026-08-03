@@ -1,0 +1,24 @@
+[
+  {
+    "experiment_id": "EXP-001",
+    "campaign": "ablation-qwen2.5-3b-llm-only",
+    "scenario_id": "S1",
+    "scenario_name": "Explosion Emergency",
+    "timestamp": "2026-08-03T19:47:28+03:00",
+    "mission": "Explosion Emergency",
+    "llm_model": "qwen2.5:3b",
+    "success": false,
+    "failure_reason": "missing reason",
+    "stage": "IntentValidation",
+    "first_pass_accepted": false,
+    "repairs": 0,
+    "retries": 0,
+    "planning_time": "6.629261933s",
+    "llm_latency": "6.62916906s",
+    "blockchain_latency": "0s",
+    "hierarchy_latency": "0s",
+    "total_latency": "6.629261933s",
+    "transaction_id": "",
+    "block_number": 0
+  }
+]

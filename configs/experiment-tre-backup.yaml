@@ -1,0 +1,3 @@
+campaign: ablation-qwen2.5-3b-tre
+llm_model: qwen2.5:3b
+tre_enabled: true
