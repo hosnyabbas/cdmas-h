@@ -1,0 +1,12 @@
+Metric,LLM-only,LLM+TRE
+Success Rate,43.33,83.33
+Repair Rate,0.00,96.67
+First Pass Acceptance,43.33,3.33
+Average Repairs,0.00,3.76
+LLM Latency,5.252226124s,5.508905031s
+Blockchain Latency,878.78064ms,1.691040743s
+Hierarchy Latency,51.288µs,116.682µs
+IntentValidation Failures,10,0
+ActivationPolicy Failures,7,5
+Average Retries,0.40,0.23
+Total Latency,8.804843648s,8.863351969s
