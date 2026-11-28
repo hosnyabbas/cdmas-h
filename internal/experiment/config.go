@@ -5,4 +5,5 @@ type CampaignConfig struct {
 	Repetitions     int
 	RandomScenarios bool
 	Scenarios       []string
+	TimeoutSeconds  int
 }

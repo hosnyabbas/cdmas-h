@@ -24,13 +24,13 @@ func SetupReorganization(
 	governance blockchain.Governance,
 	eventBus *events.Bus,
 	missionID string,
-) {
+) *reorganization.Subscriber {
 
 	service := &reorganization.Service{
-		Client:    client,
+		Client:            client,
 		FeedbackGenerator: &reorganization.SemanticFeedbackGenerator{},
-		Campaign:  campaign,
-		TREEnabled: treEnabled,
+		Campaign:          campaign,
+		TREEnabled:        treEnabled,
 
 		Hierarchy: &hier,
 
@@ -54,4 +54,6 @@ func SetupReorganization(
 	subscriber.Start()
 
 	fmt.Println("✓ Reorganization subscriber started")
+
+	return subscriber
 }

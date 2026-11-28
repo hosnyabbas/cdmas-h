@@ -43,21 +43,21 @@ type Service struct {
 
 const MaxReorganizationRetries = 3
 
-func (s *Service) publishRejection(reason string) {
-
-	s.EventBus.Publish(
+func (s *Service) publishRejection(missionID, reason string) error {
+	if err := s.EventBus.Publish(
 		events.NewEvent(
 			events.ReorganizationRejected,
-			s.MissionID,
-			"ReorganizationService",
+			missionID,
+			"TRE",
 			reason,
 		),
-	)
+	); err != nil {
+		return fmt.Errorf("publish ReorganizationRejected event: %w", err)
+	}
+	return nil
 }
 
-func (s *Service) HandleSituationUpdate(
-	event events.Event,
-) {
+func (s *Service) HandleSituationUpdate(event events.Event) error {
 
 	scenarioID := ""
 	scenarioName := ""
@@ -192,7 +192,7 @@ func (s *Service) HandleSituationUpdate(
 			totalTimer.Elapsed(),
 		)
 
-		return
+		return nil
 	}
 
 	////////////////////////////////////////////
@@ -231,14 +231,7 @@ func (s *Service) HandleSituationUpdate(
 			err,
 		)
 		////////////////////////////////////////////////////////
-		s.EventBus.Publish(
-			events.NewEvent(
-				events.ReorganizationRejected,
-				event.MissionID,
-				"TRE",
-				err.Error(),
-			),
-		)
+		publishErr := s.publishRejection(event.MissionID, err.Error())
 
 		s.saveFailedExperiment(
 			scenarioID,
@@ -253,7 +246,11 @@ func (s *Service) HandleSituationUpdate(
 			totalTimer.Elapsed(),
 		)
 
-		return
+		if publishErr != nil {
+			return fmt.Errorf("IntentValidation rejection event: %w", publishErr)
+		}
+
+		return nil
 	}
 
 	fmt.Println(
@@ -271,14 +268,7 @@ func (s *Service) HandleSituationUpdate(
 			err,
 		)
 
-		s.EventBus.Publish(
-			events.NewEvent(
-				events.ReorganizationRejected,
-				event.MissionID,
-				"TRE",
-				err.Error(),
-			),
-		)
+		publishErr := s.publishRejection(event.MissionID, err.Error())
 
 		s.saveFailedExperiment(
 			scenarioID,
@@ -293,7 +283,11 @@ func (s *Service) HandleSituationUpdate(
 			totalTimer.Elapsed(),
 		)
 
-		return
+		if publishErr != nil {
+			return fmt.Errorf("OrganizationPolicy rejection event: %w", publishErr)
+		}
+
+		return nil
 	}
 
 	err = s.PolicyEngine.ValidateCoordinator(
@@ -308,14 +302,7 @@ func (s *Service) HandleSituationUpdate(
 			err,
 		)
 
-		s.EventBus.Publish(
-			events.NewEvent(
-				events.ReorganizationRejected,
-				event.MissionID,
-				"TRE",
-				err.Error(),
-			),
-		)
+		publishErr := s.publishRejection(event.MissionID, err.Error())
 
 		s.saveFailedExperiment(
 			scenarioID,
@@ -330,7 +317,11 @@ func (s *Service) HandleSituationUpdate(
 			totalTimer.Elapsed(),
 		)
 
-		return
+		if publishErr != nil {
+			return fmt.Errorf("CoordinatorPolicy rejection event: %w", publishErr)
+		}
+
+		return nil
 	}
 
 	err = s.PolicyEngine.ValidateActivation(
@@ -344,14 +335,7 @@ func (s *Service) HandleSituationUpdate(
 			err,
 		)
 
-		s.EventBus.Publish(
-			events.NewEvent(
-				events.ReorganizationRejected,
-				event.MissionID,
-				"TRE",
-				err.Error(),
-			),
-		)
+		publishErr := s.publishRejection(event.MissionID, err.Error())
 
 		s.saveFailedExperiment(
 			scenarioID,
@@ -366,7 +350,11 @@ func (s *Service) HandleSituationUpdate(
 			totalTimer.Elapsed(),
 		)
 
-		return
+		if publishErr != nil {
+			return fmt.Errorf("ActivationPolicy rejection event: %w", publishErr)
+		}
+
+		return nil
 	}
 
 	fmt.Println(
@@ -407,7 +395,7 @@ func (s *Service) HandleSituationUpdate(
 			totalTimer.Elapsed(),
 		)
 
-		return
+		return nil
 	}
 
 	if !decision.Approved {
@@ -431,7 +419,7 @@ func (s *Service) HandleSituationUpdate(
 			totalTimer.Elapsed(),
 		)
 
-		return
+		return nil
 	}
 
 	fmt.Println(
@@ -476,7 +464,7 @@ func (s *Service) HandleSituationUpdate(
 			totalTimer.Elapsed(),
 		)
 
-		return
+		return nil
 	}
 
 	fmt.Println(
@@ -534,9 +522,8 @@ func (s *Service) HandleSituationUpdate(
 		"Total reorganization latency:",
 		time.Since(startTime),
 	)
-
+	return nil
 }
-
 func (s *Service) saveFailedExperiment(
 	scenarioID string,
 	scenarioName string,

@@ -7,8 +7,7 @@ import (
 )
 
 type Runner struct {
-	Bus *events.Bus
-
+	Bus       *events.Bus
 	Generator *Generator
 }
 
@@ -16,64 +15,46 @@ func NewRunner(
 	bus *events.Bus,
 	generator *Generator,
 ) *Runner {
-
 	return &Runner{
-
-		Bus: bus,
-
+		Bus:       bus,
 		Generator: generator,
 	}
 }
 
 func (r *Runner) RunOnce(
 	missionID string,
-) *Scenario {
-
+) (*Scenario, error) {
 	scenario := r.Generator.RandomScenario()
-
 	if scenario == nil {
-
-		return nil
+		return nil, nil
 	}
 
-	r.publishScenario(
-		missionID,
-		scenario,
-	)
+	if err := r.publishScenario(missionID, scenario); err != nil {
+		return nil, fmt.Errorf(
+			"publish scenario for mission %s: %w",
+			missionID,
+			err,
+		)
+	}
 
-	return scenario
+	return scenario, nil
 }
 
 func (r *Runner) RunExperiment(
 	experiment *ExperimentConfig,
 	scenarios *ScenarioConfig,
 ) {
-
 	counter := 1
 
 	for i := 0; i < experiment.Repetitions; i++ {
-
 		for _, scenarioID := range experiment.Scenarios {
-
-			scenario, err := scenarios.Get(
-				scenarioID,
-			)
-
+			scenario, err := scenarios.Get(scenarioID)
 			if err != nil || scenario == nil {
-
-				fmt.Println(
-					"Scenario not found:",
-					scenarioID,
-				)
-
+				fmt.Println("Scenario not found:", scenarioID)
 				continue
 			}
 
-			missionID :=
-				fmt.Sprintf(
-					"EXP-%03d",
-					counter,
-				)
+			missionID := fmt.Sprintf("EXP-%03d", counter)
 
 			fmt.Println(
 				"Generated experiment:",
@@ -81,10 +62,9 @@ func (r *Runner) RunExperiment(
 				scenario.Name,
 			)
 
-			r.publishScenario(
-				missionID,
-				scenario,
-			)
+			// RunExperiment retains its existing best-effort publication
+			// behavior. Campaign.RunOnce propagates publication failures.
+			_ = r.publishScenario(missionID, scenario)
 
 			counter++
 		}
@@ -94,8 +74,7 @@ func (r *Runner) RunExperiment(
 func (r *Runner) publishScenario(
 	missionID string,
 	scenario *Scenario,
-) {
-
+) error {
 	event := events.NewEvent(
 		events.SituationCreated,
 		missionID,
@@ -103,5 +82,5 @@ func (r *Runner) publishScenario(
 		*scenario,
 	)
 
-	r.Bus.Publish(event)
+	return r.Bus.Publish(event)
 }

@@ -2,12 +2,14 @@ package runtime
 
 import (
 	"fmt"
+	"sync"
+
+	"github.com/google/uuid"
 
 	agentpkg "github.com/hosny/CDHMAS/internal/agent"
 	"github.com/hosny/CDHMAS/internal/events"
 	"github.com/hosny/CDHMAS/internal/execution"
 	"github.com/hosny/CDHMAS/internal/hierarchy"
-	"github.com/google/uuid"
 )
 
 type Manager struct {
@@ -20,87 +22,62 @@ type Manager struct {
 	Processor *AgentProcessor
 
 	MissionID string
+
+	mu      sync.Mutex
+	agents  []*Agent
+	stopped bool
 }
 
-func NewManager(
-	bus *events.Bus,
-) *Manager {
-
+func NewManager(bus *events.Bus) *Manager {
 	registry := execution.NewRegistry()
 
-	registry.Register(
-    "WildfireDetectionAgent",
-    &execution.SimulatedExecutor{},
-)
-
-registry.Register(
-    "FireSuppressionAgent",
-    &execution.SimulatedExecutor{},
-)
-
-registry.Register(
-    "EvacuationCoordinator",
-    &execution.SimulatedExecutor{},
-)
-
-registry.Register(
-    "RoutePlannerAgent",
-    &execution.SimulatedExecutor{},
-)
-
-registry.Register(
-    "CommunicationAgent",
-    &execution.SimulatedExecutor{},
-)
-
+	registry.Register("WildfireDetectionAgent", &execution.SimulatedExecutor{})
+	registry.Register("FireSuppressionAgent", &execution.SimulatedExecutor{})
+	registry.Register("EvacuationCoordinator", &execution.SimulatedExecutor{})
+	registry.Register("RoutePlannerAgent", &execution.SimulatedExecutor{})
+	registry.Register("CommunicationAgent", &execution.SimulatedExecutor{})
 
 	return &Manager{
-
 		directory: NewDirectory(),
-
-		EventBus: bus,
-
-		Processor: NewAgentProcessor(
-			bus,
-			registry,
-			"",
-		),
+		EventBus:  bus,
+		Processor: NewAgentProcessor(bus, registry, ""),
 	}
 }
 
-func (m *Manager) Build(
-	h *hierarchy.Hierarchy,
-	missionID string,
-) error {
+func (m *Manager) Build(h *hierarchy.Hierarchy, missionID string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	if m.stopped {
+		return fmt.Errorf("cannot build runtime: manager has been stopped")
+	}
+	if h == nil {
+		return fmt.Errorf("cannot build runtime: hierarchy is nil")
+	}
+
 	m.MissionID = missionID
 	m.Processor.MissionID = missionID
-	for _, node := range h.Nodes {
 
-		fmt.Printf(
-			"Activated domain: %s\n",
-			node.Domain,
-		)
+	for _, node := range h.Nodes {
+		fmt.Printf("Activated domain: %s\n", node.Domain)
 
 		for _, cfg := range node.Agents {
-
 			runtimeAgent := &Agent{
-
 				BaseAgent: agentpkg.NewBaseAgent(
 					cfg.ID,
 					cfg.Name,
 					cfg.Role,
 					node.Domain,
 				),
-
-				Mailbox: NewMailbox(),
-
+				Mailbox:   NewMailbox(),
 				Knowledge: make(map[string]any),
 			}
 
+			// Track the agent before starting its lifecycle.
+			m.agents = append(m.agents, runtimeAgent)
 			m.directory.Register(runtimeAgent)
 
 			if m.EventBus != nil {
-
 				m.EventBus.Publish(
 					events.NewEvent(
 						events.AgentCreated,
@@ -115,14 +92,8 @@ func (m *Manager) Build(
 					),
 				)
 			}
-			/////////////////////////////////////////
-			// Assign task before execution
-
-			/////////////////////////////////////////
-			// Assign task before execution
 
 			if m.EventBus != nil {
-
 				m.EventBus.Publish(
 					events.NewEvent(
 						events.AgentAssigned,
@@ -138,27 +109,40 @@ func (m *Manager) Build(
 				)
 			}
 
-			// Start agent lifecycle
-runtimeAgent.Mailbox.Push(
-    Message{
-        Type: "Task",
-        Payload: Task{
-            ID: uuid.NewString(),
-            Role: runtimeAgent.Role(),
-            Description: "Execute assigned role",
-        },
-    },
-)
+			runtimeAgent.Mailbox.Push(
+				Message{
+					Type: "Task",
+					Payload: Task{
+						ID:          uuid.NewString(),
+						Role:        runtimeAgent.Role(),
+						Description: "Execute assigned role",
+					},
+				},
+			)
+
 			runtimeAgent.Start()
-
-			// Execute assigned task
-
 			m.Processor.Process(runtimeAgent)
-
 		}
 	}
 
 	return nil
+}
+
+// Stop prevents further builds and waits for all agents created by this
+// manager to complete their lifecycle shutdown. Repeated calls are safe.
+func (m *Manager) Stop() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	if m.stopped {
+		return
+	}
+
+	m.stopped = true
+
+	for _, runtimeAgent := range m.agents {
+		runtimeAgent.Stop()
+	}
 }
 
 func (m *Manager) Directory() *Directory {

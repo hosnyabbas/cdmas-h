@@ -19,6 +19,7 @@ func main() {
 
 	infra,
 		forwarder := BuildInfrastructure()
+	defer forwarder.Stop()
 
 	appRuntime := infra.Runtime
 
@@ -55,7 +56,7 @@ func main() {
 		experimentCfg.LLMModel,
 	)
 
-	fmt.Println("✓ Organization Intelligence Subscriber started")
+	fmt.Println("Organization Intelligence Subscriber is not started")
 
 	//------------------------------------------------------------
 	// STEP 1: Initial Organization Generation
@@ -146,7 +147,7 @@ func main() {
 		),
 	)
 	//////////////////////////////////////////////////////////////
-	SetupReorganization(
+	subscriber := SetupReorganization(
 		client,
 		experimentCfg.Campaign,
 		experimentCfg.TREEnabled,
@@ -159,6 +160,7 @@ func main() {
 		eventBus,
 		currentMission.ID,
 	)
+	defer subscriber.Stop()
 	////////////////////////////////////////////////////////////////
 
 	//////////////////////////
@@ -185,7 +187,7 @@ func main() {
 	// STEP 2.5: Activate Runtime Agents
 	//------------------------------------------------------------
 
-	_, err = BuildPlannerRuntime(
+	runtimeManager, err := BuildPlannerRuntime(
 		appRuntime,
 		hier,
 		currentMission.ID,
@@ -193,6 +195,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	defer runtimeManager.Stop()
 
 	fmt.Println("✓ Runtime agents activated")
 	// /////////////////////////////////////
@@ -240,7 +243,10 @@ func main() {
 			eventBus,
 		)
 
-	campaign.Run()
+	if err := campaign.Run(); err != nil {
+		log.Printf("Campaign failed: %v", err)
+		return
+	}
 	//////////////////////////////////////
 
 	//------------------------------------------------------------
@@ -312,9 +318,9 @@ func main() {
 
 	}
 
-	forwarder.Wait()
+	forwarder.Stop()
 
-	fmt.Println("All events forwarded successfully")
+	fmt.Println("Forwarder stopped after draining accepted events")
 
 	blockchainGovernance.PrintAudit()
 

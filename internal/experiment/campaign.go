@@ -2,17 +2,18 @@ package experiment
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/hosny/CDHMAS/internal/events"
 	"github.com/hosny/CDHMAS/internal/simulation"
 )
 
+const DefaultCampaignTimeout = 10 * time.Minute
+
 type Campaign struct {
 	Config *CampaignConfig
-
 	Runner *simulation.Runner
-
-	Bus *events.Bus
+	Bus    *events.Bus
 }
 
 func NewCampaign(
@@ -20,7 +21,6 @@ func NewCampaign(
 	runner *simulation.Runner,
 	bus *events.Bus,
 ) *Campaign {
-
 	return &Campaign{
 		Config: config,
 		Runner: runner,
@@ -28,29 +28,47 @@ func NewCampaign(
 	}
 }
 
-func (c *Campaign) Run() {
+func (c *Campaign) Run() error {
+	if c.Config == nil {
+		return fmt.Errorf("campaign configuration is nil")
+	}
+	if c.Runner == nil {
+		return fmt.Errorf("campaign runner is nil")
+	}
+	if c.Bus == nil {
+		return fmt.Errorf("campaign event bus is nil")
+	}
 
-	fmt.Println(
-		"===== CAMPAIGN STARTED =====",
-	)
+	if c.Runner.Bus == nil {
+		return fmt.Errorf("campaign runner event bus is nil")
+	}
+	if c.Runner.Generator == nil {
+		return fmt.Errorf("campaign scenario generator is nil")
+	}
+	if c.Runner.Bus != c.Bus {
+		return fmt.Errorf("campaign and runner must use the same event bus")
+	}
+	if c.Config.TimeoutSeconds < 0 {
+		return fmt.Errorf("campaign timeout_seconds must not be negative")
+	}
 
-	fmt.Println(
-		"Campaign:",
-		c.Config.Name,
-	)
+	maxTimeoutSeconds := int64((time.Duration(1<<63 - 1)) / time.Second)
+	if int64(c.Config.TimeoutSeconds) > maxTimeoutSeconds {
+		return fmt.Errorf("campaign timeout_seconds exceeds the maximum supported duration")
+	}
 
-	fmt.Println(
-		"Repetitions:",
-		c.Config.Repetitions,
-	)
+	timeout := DefaultCampaignTimeout
+	if c.Config.TimeoutSeconds > 0 {
+		timeout = time.Duration(c.Config.TimeoutSeconds) * time.Second
+	}
+
+	fmt.Println("===== CAMPAIGN STARTED =====")
+	fmt.Println("Campaign:", c.Config.Name)
+	fmt.Println("Repetitions:", c.Config.Repetitions)
+	fmt.Println("Terminal-event timeout:", timeout)
 
 	for i := 1; i <= c.Config.Repetitions; i++ {
-
-		missionID :=
-			fmt.Sprintf(
-				"EXP-%03d",
-				i,
-			)
+		missionID := fmt.Sprintf("EXP-%03d", i)
 
 		fmt.Printf(
 			"\n--- Experiment %d/%d (%s) ---\n",
@@ -59,41 +77,67 @@ func (c *Campaign) Run() {
 			missionID,
 		)
 
-		// Subscribe before publishing the scenario
-		eventsChannel := c.Bus.Subscribe()
-
-		scenario :=
-			c.Runner.RunOnce(
-				missionID,
+		if err := c.runRepetition(missionID, timeout); err != nil {
+			return fmt.Errorf(
+				"campaign %q stopped: %w",
+				c.Config.Name,
+				err,
 			)
-
-		if scenario != nil {
-
-			fmt.Println(
-				"Scenario:",
-				scenario.Name,
-			)
-
-		}
-
-		// Wait until this experiment completes
-		for event := range eventsChannel {
-
-			if event.Type == events.ReorganizationCompleted ||
-				event.Type == events.ReorganizationRejected {
-
-				fmt.Println(
-					"Experiment finished:",
-					missionID,
-					event.Type,
-				)
-
-				break
-			}
 		}
 	}
 
-	fmt.Println(
-		"===== CAMPAIGN FINISHED =====",
-	)
+	fmt.Println("===== CAMPAIGN FINISHED =====")
+	return nil
+}
+
+func (c *Campaign) runRepetition(
+	missionID string,
+	timeout time.Duration,
+) error {
+	subscription := c.Bus.SubscribeWithCancel()
+	defer subscription.UnsubscribeAndWait()
+
+	scenario, err := c.Runner.RunOnce(missionID)
+	if err != nil {
+		return err
+	}
+	if scenario == nil {
+		return fmt.Errorf(
+			"mission %s: scenario generator returned no scenario",
+			missionID,
+		)
+	}
+
+	fmt.Println("Scenario:", scenario.Name)
+
+	timer := time.NewTimer(timeout)
+	defer timer.Stop()
+
+	for {
+		select {
+		case event := <-subscription.C():
+			if event.MissionID != missionID {
+				continue
+			}
+
+			if event.Type != events.ReorganizationCompleted &&
+				event.Type != events.ReorganizationRejected {
+				continue
+			}
+
+			fmt.Println(
+				"Experiment finished:",
+				missionID,
+				event.Type,
+			)
+			return nil
+
+		case <-timer.C:
+			return fmt.Errorf(
+				"mission %s timed out after %s waiting for a matching terminal event",
+				missionID,
+				timeout,
+			)
+		}
+	}
 }
