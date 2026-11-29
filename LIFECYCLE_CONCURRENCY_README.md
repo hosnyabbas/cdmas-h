@@ -280,38 +280,46 @@ by the tests.
 
 The following issues remain outside the completed maintenance scope.
 
-1.  **Unchecked runtime event publications:** Some operationally
-    important publication calls, particularly `SituationCreated` and
-    `SituationUpdated` in runtime processing, do not yet propagate
-    event-bus errors. Queue overflow could therefore prevent the
-    reorganization subscriber from receiving an operational update
-    without the originating caller handling that failure.
-
-2.  **Other best-effort publications:** Some event publications in the
-    runtime manager, coordinator, intelligence organization manager,
+1.  **Remaining best-effort event publications:** Runtime processing now
+    propagates errors from `SituationCreated` and `SituationUpdated`
+    publication through `Runtime.Process()`. Other publication calls in
+    the runtime manager, coordinator, intelligence organization manager,
     lifecycle processing, agent processing, and planner mission setup
-    remain unchecked.
+    remain unchecked. Queue overflow at those call sites may therefore
+    result in an event not being delivered without the originating caller
+    handling the failure.
 
-3.  **Campaign timeout boundary:** The campaign timeout does not bound
+2.  **Campaign timeout boundary:** The campaign timeout does not bound
     synchronous scenario generation or publication performed before
     terminal-event waiting begins.
 
-4.  **Gateway retry behavior:** Forwarding failures are logged but not
-    retried. No durable delivery or retry mechanism was introduced.
+3.  **Gateway delivery behavior:** Forwarding failures are logged but
+    not retried. The HTTP publisher does not treat non-2xx responses as
+    errors. The receiving gateway returns HTTP 200 after handing a
+    decoded event to its in-memory Hub; this does not confirm WebSocket
+    delivery or durable storage. The Hub uses bounded subscriber queues
+    and silently skips subscribers whose queues are full.
 
-5.  **HTTP response behavior:** Existing HTTP publisher handling of
-    non-success responses was not redesigned as part of this
-    maintenance.
+4.  **Campaign scenario selection:** The current campaign execution path
+    selects scenarios through `Generator.RandomScenario()`, which
+    randomly selects from the loaded scenario configuration. The
+    campaign YAML fields `random_scenarios` and `scenarios` do not
+    currently enforce the selection policy.
+
+5.  **Agent assignment reporting:** `BaseAgent.Assign()` silently
+    declines assignments after shutdown begins because its existing
+    signature does not return an error. Callers do not receive an
+    explicit rejection result.
 
 6.  **Fatal planner exits:** Existing `log.Fatal` paths bypass deferred
     cleanup.
 
-7.  **Queue capacity:** The capacity of 200 is a provisional default,
-    not an empirically optimized value.
+7.  **Queue capacity:** The primary event bus capacity of 200 is a
+    provisional default, not an empirically optimized value.
 
-8.  **Event durability:** The event bus remains an in-memory delivery
-    mechanism. No persistent event storage or durable retry mechanism
-    was introduced.
+8.  **Event durability:** The primary event bus and gateway Hub remain
+    in-memory delivery mechanisms. No persistent event storage or
+    durable retry mechanism was introduced.
 
 These limitations should be considered during integration and deployment
 planning. Addressing them may require a separately scoped change and
@@ -337,10 +345,10 @@ Such work requires separate authorization and validation.
 |---|---|
 | Maintenance branch | `agent/lifecycle-maintenance` |
 | Baseline commit | `1372018eb1a20a575b1d6e83b7705775ba719f88` |
-| Implementation commit | `6b75887` |
-| Implementation commit message | Fix lifecycle and concurrency handling across runtime components |
-| Implementation files | 21 |
-| Implementation commit status | Committed locally; not pushed or merged |
+| Main lifecycle implementation | `6b75887` |
+| Additional publication-error correction | `c0ba439` |
+| Companion documentation commit | `413800a` |
+| Branch status | Local commits; not pushed or merged |
 
 This README is a companion document to the implementation commit. Documentation changes should be committed separately so the implementation history remains identifiable.
 
