@@ -1,6 +1,8 @@
 package runtime
 
 import (
+	"fmt"
+
 	"github.com/google/uuid"
 
 	"github.com/hosny/CDHMAS/internal/events"
@@ -8,23 +10,30 @@ import (
 )
 
 // Process receives an operational event and updates the runtime state.
-func (r *Runtime) Process(event events.Event) {
-
+//
+// Situation lifecycle events are critical notifications. Publication errors
+// are returned to the caller. A publication failure does not roll back a
+// situation that has already been created or updated.
+func (r *Runtime) Process(event events.Event) error {
 	assessment := r.Assessor.Assess(event)
 
 	switch assessment.Action {
-
 	case intelligence.Ignore:
-		return
+		return nil
 
 	case intelligence.LocalHandling:
-		return
+		return nil
 
 	case intelligence.Escalate:
+		if r.EventBus == nil {
+			return fmt.Errorf(
+				"cannot publish situation event for mission %q: event bus is nil",
+				event.MissionID,
+			)
+		}
 
 		// Create a new situation if none exists.
 		if r.State.CurrentSituation == nil {
-
 			r.State.ActiveMissionID = event.MissionID
 
 			r.State.CurrentSituation = r.Builder.NewFromAssessment(
@@ -35,30 +44,19 @@ func (r *Runtime) Process(event events.Event) {
 			)
 
 			if r.Dispatcher != nil {
-
 				for _, domain := range assessment.AffectedDomains {
-
 					task := Task{
-
-						ID: uuid.NewString(),
-
-						MissionID: event.MissionID,
-
+						ID:          uuid.NewString(),
+						MissionID:   event.MissionID,
 						Description: assessment.Reason,
-
-						Domain: domain,
+						Domain:      domain,
 					}
 
-					dispatched :=
-						r.Dispatcher.Dispatch(task)
-
-					if dispatched {
-
-					}
+					r.Dispatcher.Dispatch(task)
 				}
 			}
 
-			r.EventBus.Publish(
+			err := r.EventBus.Publish(
 				events.NewEventWithCorrelation(
 					events.SituationCreated,
 					event.MissionID,
@@ -75,8 +73,16 @@ func (r *Runtime) Process(event events.Event) {
 					},
 				),
 			)
+			if err != nil {
+				return fmt.Errorf(
+					"publish %s for mission %q: %w",
+					events.SituationCreated,
+					event.MissionID,
+					err,
+				)
+			}
 
-			return
+			return nil
 		}
 
 		// Update the existing situation.
@@ -85,7 +91,7 @@ func (r *Runtime) Process(event events.Event) {
 			event,
 		)
 
-		r.EventBus.Publish(
+		err := r.EventBus.Publish(
 			events.NewEventWithCorrelation(
 				events.SituationUpdated,
 				event.MissionID,
@@ -102,5 +108,15 @@ func (r *Runtime) Process(event events.Event) {
 				},
 			),
 		)
+		if err != nil {
+			return fmt.Errorf(
+				"publish %s for mission %q: %w",
+				events.SituationUpdated,
+				event.MissionID,
+				err,
+			)
+		}
 	}
+
+	return nil
 }
