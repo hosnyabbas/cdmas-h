@@ -1,9 +1,8 @@
 package reorganization
 
 import (
+	"errors"
 	"fmt"
-	"time"
-
 	"github.com/hosny/CDHMAS/internal/blockchain"
 	"github.com/hosny/CDHMAS/internal/config"
 	"github.com/hosny/CDHMAS/internal/events"
@@ -13,6 +12,7 @@ import (
 	"github.com/hosny/CDHMAS/internal/policy"
 	"github.com/hosny/CDHMAS/internal/simulation"
 	"github.com/hosny/CDHMAS/internal/validator"
+	"time"
 )
 
 type Service struct {
@@ -39,11 +39,35 @@ type Service struct {
 	EventBus *events.Bus
 
 	MissionID string
+
+	Outcomes *events.OutcomeRegistry
 }
 
 const MaxReorganizationRetries = 3
 
+func (s *Service) recordCompleted(missionID string) error {
+	if s.Outcomes == nil {
+		return fmt.Errorf("terminal outcome registry is nil")
+	}
+	return s.Outcomes.Record(events.TerminalOutcome{
+		MissionID: missionID,
+		Type:      events.ReorganizationCompleted,
+	})
+}
+
 func (s *Service) publishRejection(missionID, reason string) error {
+	if s.Outcomes == nil {
+		return fmt.Errorf("terminal outcome registry is nil")
+	}
+
+	if err := s.Outcomes.Record(events.TerminalOutcome{
+		MissionID: missionID,
+		Type:      events.ReorganizationRejected,
+		Reason:    reason,
+	}); err != nil {
+		return fmt.Errorf("record ReorganizationRejected outcome: %w", err)
+	}
+
 	if err := s.EventBus.Publish(
 		events.NewEvent(
 			events.ReorganizationRejected,
@@ -54,7 +78,91 @@ func (s *Service) publishRejection(missionID, reason string) error {
 	); err != nil {
 		return fmt.Errorf("publish ReorganizationRejected event: %w", err)
 	}
+
 	return nil
+}
+func (s *Service) generateIntent(originalPrompt string) (
+	*llm.ReorganizationIntent,
+	int,
+	time.Duration,
+	error,
+) {
+	prompt := originalPrompt
+	var lastErr error
+	var llmLatency time.Duration
+	attemptsUsed := 0
+
+	for attempt := 1; attempt <= MaxReorganizationRetries; attempt++ {
+		attemptsUsed = attempt
+
+		fmt.Println(
+			"LLM Generation Attempt",
+			attempt,
+			"/",
+			MaxReorganizationRetries,
+		)
+
+		llmStart := time.Now()
+		llmTimer := metrics.NewTimer()
+
+		answer, err := s.Client.Generate(prompt)
+		llmLatency = llmTimer.Elapsed()
+
+		if err != nil {
+			lastErr = fmt.Errorf(
+				"LLM generation failed on attempt %d: %w",
+				attempt,
+				err,
+			)
+			fmt.Println("LLM reorganization error:", lastErr)
+			continue
+		}
+
+		fmt.Println("RAW LLM RESPONSE:")
+		fmt.Println(answer)
+
+		intent, parseErr := llm.ParseReorganizationIntent(answer)
+
+		fmt.Println(
+			"TRE LLM latency:",
+			time.Since(llmStart),
+		)
+
+		if parseErr == nil && intent != nil {
+			return intent, attemptsUsed, llmLatency, nil
+		}
+
+		if parseErr == nil {
+			parseErr = fmt.Errorf("LLM parser returned a nil intent without an error")
+		}
+
+		lastErr = parseErr
+
+		fmt.Println("Invalid reorganization JSON:", parseErr)
+
+		feedback := FeedbackFromError(parseErr)
+
+		fmt.Println("TRE Feedback:")
+		fmt.Println(feedback.Message)
+
+		for _, h := range feedback.Hints {
+			fmt.Println(" -", h)
+		}
+
+		prompt = s.FeedbackGenerator.RetryPrompt(
+			originalPrompt,
+			feedback,
+		)
+
+		fmt.Println("TRE Retry Prompt:")
+		fmt.Println(prompt)
+	}
+
+	if lastErr == nil {
+		lastErr = fmt.Errorf("LLM reorganization failed after %d attempts", attemptsUsed)
+	}
+
+	return nil, attemptsUsed, llmLatency, lastErr
 }
 
 func (s *Service) HandleSituationUpdate(event events.Event) error {
@@ -88,90 +196,16 @@ func (s *Service) HandleSituationUpdate(event events.Event) error {
 		),
 	)
 
-	originalPrompt := prompt
 	// ////////////////////////////////////////
-	var intent *llm.ReorganizationIntent
-
-	var parseErr error
+	intent, attemptsUsed, llmLatency, parseErr := s.generateIntent(prompt)
 
 	var err error
-
-	var attemptsUsed int
-
-	var llmLatency time.Duration
 
 	var blockchainLatency time.Duration
 
 	var hierarchyLatency time.Duration
 
-	for attempt := 1; attempt <= MaxReorganizationRetries; attempt++ {
-
-		fmt.Println(
-			"LLM Generation Attempt",
-			attempt,
-			"/",
-			MaxReorganizationRetries,
-		)
-
-		llmStart := time.Now()
-
-		llmTimer := metrics.NewTimer()
-
-		answer, err := s.Client.Generate(prompt)
-
-		llmLatency = llmTimer.Elapsed()
-
-		if err != nil {
-
-			fmt.Println(
-				"LLM reorganization error:",
-				err,
-			)
-
-			continue
-		}
-
-		fmt.Println("RAW LLM RESPONSE:")
-		fmt.Println(answer)
-
-		intent, parseErr =
-			llm.ParseReorganizationIntent(answer)
-
-		fmt.Println(
-			"TRE LLM latency:",
-			time.Since(llmStart),
-		)
-		if parseErr == nil {
-
-			attemptsUsed = attempt
-
-			break
-		}
-
-		fmt.Println(
-			"Invalid reorganization JSON:",
-			parseErr,
-		)
-
-		feedback := FeedbackFromError(parseErr)
-
-		fmt.Println("TRE Feedback:")
-		fmt.Println(feedback.Message)
-
-		for _, h := range feedback.Hints {
-			fmt.Println(" -", h)
-		}
-
-		prompt = s.FeedbackGenerator.RetryPrompt(
-			originalPrompt,
-			feedback,
-		)
-
-		fmt.Println("TRE Retry Prompt:")
-		fmt.Println(prompt)
-
-	}
-
+	///////////////////////////////////////////////
 	if parseErr != nil {
 
 		fmt.Println(
@@ -191,6 +225,10 @@ func (s *Service) HandleSituationUpdate(event events.Event) error {
 			0,
 			totalTimer.Elapsed(),
 		)
+
+		if publishErr := s.publishRejection(event.MissionID, parseErr.Error()); publishErr != nil {
+			return fmt.Errorf("LLM reorganization failed: %v; additionally, %w", parseErr, publishErr)
+		}
 
 		return nil
 	}
@@ -395,6 +433,17 @@ func (s *Service) HandleSituationUpdate(event events.Event) error {
 			totalTimer.Elapsed(),
 		)
 
+		if publishErr := s.publishRejection(
+			event.MissionID,
+			"blockchain approval failed: "+err.Error(),
+		); publishErr != nil {
+			return fmt.Errorf(
+				"blockchain approval failed: %v; additionally, %w",
+				err,
+				publishErr,
+			)
+		}
+
 		return nil
 	}
 
@@ -418,6 +467,16 @@ func (s *Service) HandleSituationUpdate(event events.Event) error {
 			0,
 			totalTimer.Elapsed(),
 		)
+
+		if publishErr := s.publishRejection(
+			event.MissionID,
+			reason,
+		); publishErr != nil {
+			return fmt.Errorf(
+				"blockchain governance denial; additionally, %w",
+				publishErr,
+			)
+		}
 
 		return nil
 	}
@@ -445,11 +504,20 @@ func (s *Service) HandleSituationUpdate(event events.Event) error {
 	)
 
 	if err != nil {
+		var reorgErr *hierarchy.ReorganizationError
+		if errors.As(err, &reorgErr) && reorgErr.Committed {
+			if outcomeErr := s.recordCompleted(event.MissionID); outcomeErr != nil {
+				return fmt.Errorf(
+					"hierarchy committed but completion outcome recording failed: %w",
+					outcomeErr,
+				)
+			}
 
-		fmt.Println(
-			"Hierarchy update failed:",
-			err,
-		)
+			fmt.Println("Hierarchy committed; completion notification failed:", err)
+			return err
+		}
+
+		fmt.Println("Hierarchy update failed:", err)
 
 		s.saveFailedExperiment(
 			scenarioID,
@@ -464,7 +532,19 @@ func (s *Service) HandleSituationUpdate(event events.Event) error {
 			totalTimer.Elapsed(),
 		)
 
+		if publishErr := s.publishRejection(event.MissionID, err.Error()); publishErr != nil {
+			return fmt.Errorf(
+				"hierarchy update failed: %v; additionally, %w",
+				err,
+				publishErr,
+			)
+		}
+
 		return nil
+	}
+
+	if outcomeErr := s.recordCompleted(event.MissionID); outcomeErr != nil {
+		return fmt.Errorf("hierarchy committed but completion outcome recording failed: %w", outcomeErr)
 	}
 
 	fmt.Println(

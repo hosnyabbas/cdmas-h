@@ -1,12 +1,12 @@
 package experiment
 
 import (
+	"fmt"
+	"github.com/hosny/CDHMAS/internal/events"
+	"github.com/hosny/CDHMAS/internal/simulation"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/hosny/CDHMAS/internal/events"
-	"github.com/hosny/CDHMAS/internal/simulation"
 )
 
 func newTestCampaign(bus *events.Bus, scenarios []simulation.Scenario) *Campaign {
@@ -303,5 +303,95 @@ func TestCampaignRunValidatesDependenciesAndTimeout(t *testing.T) {
 				t.Fatalf("Run() error = %v, want error containing %q", err, tt.want)
 			}
 		})
+	}
+}
+func TestCampaignDetectsOutcomeRecordedBeforeWatch(t *testing.T) {
+	bus := events.NewBus()
+	outcomes := events.NewOutcomeRegistry()
+
+	if err := outcomes.Record(events.TerminalOutcome{
+		MissionID: "EXP-PRE-RECORDED",
+		Type:      events.ReorganizationCompleted,
+	}); err != nil {
+		t.Fatalf("record terminal outcome: %v", err)
+	}
+
+	campaign := newTestCampaign(bus, []simulation.Scenario{
+		{Name: "test-scenario"},
+	})
+	campaign.Outcomes = outcomes
+
+	if err := campaign.runRepetition("EXP-PRE-RECORDED", time.Second); err != nil {
+		t.Fatalf("campaign did not detect pre-recorded outcome: %v", err)
+	}
+}
+
+func TestCampaignDetectsOutcomeDespiteEventBusQueueOverflow(t *testing.T) {
+	bus := events.NewBus()
+	outcomes := events.NewOutcomeRegistry()
+
+	observer := bus.SubscribeWithCancel()
+	defer observer.UnsubscribeAndWait()
+
+	fullSubscriber := bus.SubscribeWithCancel()
+	defer fullSubscriber.UnsubscribeAndWait()
+
+	campaign := newTestCampaign(bus, []simulation.Scenario{
+		{Name: "test-scenario"},
+	})
+	campaign.Outcomes = outcomes
+
+	observerDone := make(chan error, 1)
+
+	go func() {
+		for event := range observer.C() {
+			if event.Type != events.SituationCreated ||
+				event.MissionID != "EXP-QUEUE-OVERFLOW" {
+				continue
+			}
+
+			// Fill the other subscriber's queue after scenario publication.
+			for i := 0; i < 199; i++ {
+				if err := bus.Publish(events.NewEvent(
+					events.SituationUpdated,
+					"EXP-FILL",
+					"test",
+					nil,
+				)); err != nil {
+					observerDone <- fmt.Errorf("fill subscriber queue: %w", err)
+					return
+				}
+			}
+
+			if err := outcomes.Record(events.TerminalOutcome{
+				MissionID: "EXP-QUEUE-OVERFLOW",
+				Type:      events.ReorganizationCompleted,
+			}); err != nil {
+				observerDone <- fmt.Errorf("record terminal outcome: %w", err)
+				return
+			}
+
+			// The event bus is now full; this notification must fail.
+			if err := bus.Publish(events.NewEvent(
+				events.ReorganizationCompleted,
+				"EXP-QUEUE-OVERFLOW",
+				"test",
+				nil,
+			)); err == nil {
+				observerDone <- fmt.Errorf("expected terminal event publication to fail")
+				return
+			}
+
+			observerDone <- nil
+			return
+		}
+	}()
+
+	if err := campaign.runRepetition("EXP-QUEUE-OVERFLOW", time.Second); err != nil {
+		t.Fatalf("campaign did not detect registry outcome: %v", err)
+	}
+
+	if err := <-observerDone; err != nil {
+		t.Fatal(err)
 	}
 }

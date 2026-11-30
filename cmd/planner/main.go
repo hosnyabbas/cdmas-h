@@ -25,6 +25,8 @@ func main() {
 
 	eventBus := infra.EventBus
 
+	outcomes := events.NewOutcomeRegistry()
+
 	missionManager := infra.MissionManager
 
 	blockchainGovernance := infra.Governance
@@ -158,6 +160,7 @@ func main() {
 		policyEngine,
 		blockchainGovernance,
 		eventBus,
+		outcomes,
 		currentMission.ID,
 	)
 	defer subscriber.Stop()
@@ -241,6 +244,7 @@ func main() {
 			campaignConfig,
 			runner,
 			eventBus,
+			outcomes,
 		)
 
 	if err := campaign.Run(); err != nil {

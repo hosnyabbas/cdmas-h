@@ -23,6 +23,7 @@ func SetupReorganization(
 	policyEngine *policy.Engine,
 	governance blockchain.Governance,
 	eventBus *events.Bus,
+	outcomes *events.OutcomeRegistry,
 	missionID string,
 ) *reorganization.Subscriber {
 
@@ -42,6 +43,7 @@ func SetupReorganization(
 
 		Governance: governance,
 		EventBus:   eventBus,
+		Outcomes:   outcomes,
 
 		MissionID: missionID,
 	}

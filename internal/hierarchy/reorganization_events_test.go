@@ -137,12 +137,16 @@ func TestApplyReorganizationPropagatesDomainDeactivationPublishFailure(t *testin
 		t.Fatalf("expected domain deactivation context, got %v", err)
 	}
 
-	// The existing implementation mutates the hierarchy before publishing
-	// DomainDeactivated. This test verifies error visibility, not rollback.
+	// A failed pre-commit publication must leave the live hierarchy unchanged.
+	found := false
 	for _, node := range h.Nodes {
 		if node.Domain == "FireManagement" {
-			t.Fatal("expected existing removal behavior to be preserved")
+			found = true
+			break
 		}
+	}
+	if !found {
+		t.Fatal("FireManagement was removed despite pre-commit publication failure")
 	}
 
 	// The start event was accepted; the failed deactivation event was not.
@@ -194,6 +198,20 @@ func TestApplyReorganizationPropagatesCompletionPublishFailure(t *testing.T) {
 
 	if !strings.Contains(err.Error(), "reorganization completed") {
 		t.Fatalf("expected completion publication context, got %v", err)
+	}
+
+	var reorgErr *ReorganizationError
+	if !errors.As(err, &reorgErr) {
+		t.Fatalf("expected ReorganizationError, got %T", err)
+	}
+	if !reorgErr.Committed {
+		t.Fatal("expected hierarchy changes to be committed")
+	}
+
+	for _, node := range h.Nodes {
+		if node.Domain == "FireManagement" {
+			t.Fatal("FireManagement remains after committed reorganization")
+		}
 	}
 
 	for i := 0; i < 197; i++ {

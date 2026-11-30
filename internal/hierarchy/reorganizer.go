@@ -2,12 +2,33 @@ package hierarchy
 
 import (
 	"fmt"
-
 	"github.com/hosny/CDHMAS/internal/config"
 	"github.com/hosny/CDHMAS/internal/events"
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/policy"
 )
+
+// ReorganizationError identifies whether a failed operation committed
+// its hierarchy changes.
+type ReorganizationError struct {
+	Committed bool
+	Err       error
+}
+
+func (e *ReorganizationError) Error() string {
+	return e.Err.Error()
+}
+
+func (e *ReorganizationError) Unwrap() error {
+	return e.Err
+}
+
+func reorganizationError(committed bool, err error) error {
+	return &ReorganizationError{
+		Committed: committed,
+		Err:       err,
+	}
+}
 
 func ApplyReorganization(
 	h *Hierarchy,
@@ -29,6 +50,9 @@ func ApplyReorganization(
 		return fmt.Errorf("publish reorganization started: %w", err)
 	}
 
+	staged := *h
+	staged.Nodes = append([]Node(nil), h.Nodes...)
+
 	// Remove deactivated domains.
 	for _, domain := range intent.DeactivateDomains {
 
@@ -37,7 +61,7 @@ func ApplyReorganization(
 			continue
 		}
 
-		if err := removeDomain(h, domain, bus, missionID); err != nil {
+		if err := removeDomain(&staged, domain, bus, missionID); err != nil {
 			return err
 		}
 	}
@@ -48,7 +72,7 @@ func ApplyReorganization(
 		// Avoid duplicate domains.
 		exists := false
 
-		for _, node := range h.Nodes {
+		for _, node := range staged.Nodes {
 			if node.Domain == domain {
 				exists = true
 				break
@@ -93,7 +117,7 @@ func ApplyReorganization(
 			}
 		}
 
-		h.Nodes = append(h.Nodes, node)
+		staged.Nodes = append(staged.Nodes, node)
 
 		if err := bus.Publish(
 			events.NewEvent(
@@ -110,11 +134,11 @@ func ApplyReorganization(
 	}
 
 	// Update coordinator if changed.
-	for i := range h.Nodes {
-		if h.Nodes[i].Domain == intent.Coordinator {
-			h.Nodes[i].Coordinator = true
+	for i := range staged.Nodes {
+		if staged.Nodes[i].Domain == intent.Coordinator {
+			staged.Nodes[i].Coordinator = true
 		} else {
-			h.Nodes[i].Coordinator = false
+			staged.Nodes[i].Coordinator = false
 		}
 	}
 
@@ -123,11 +147,16 @@ func ApplyReorganization(
 			events.HierarchyUpdated,
 			missionID,
 			"HierarchyEngine",
-			*h,
+			staged,
 		),
 	); err != nil {
-		return fmt.Errorf("publish hierarchy updated: %w", err)
+		return reorganizationError(
+			false,
+			fmt.Errorf("publish hierarchy updated: %w", err),
+		)
 	}
+
+	*h = staged
 
 	if err := bus.Publish(
 		events.NewEvent(
@@ -137,7 +166,10 @@ func ApplyReorganization(
 			intent,
 		),
 	); err != nil {
-		return fmt.Errorf("publish reorganization completed: %w", err)
+		return reorganizationError(
+			true,
+			fmt.Errorf("publish reorganization completed: %w", err),
+		)
 	}
 
 	return nil

@@ -11,21 +11,27 @@ import (
 const DefaultCampaignTimeout = 10 * time.Minute
 
 type Campaign struct {
-	Config *CampaignConfig
-	Runner *simulation.Runner
-	Bus    *events.Bus
+	Config   *CampaignConfig
+	Runner   *simulation.Runner
+	Bus      *events.Bus
+	Outcomes *events.OutcomeRegistry
 }
 
 func NewCampaign(
 	config *CampaignConfig,
 	runner *simulation.Runner,
 	bus *events.Bus,
+	outcomes ...*events.OutcomeRegistry,
 ) *Campaign {
-	return &Campaign{
+	campaign := &Campaign{
 		Config: config,
 		Runner: runner,
 		Bus:    bus,
 	}
+	if len(outcomes) > 0 {
+		campaign.Outcomes = outcomes[0]
+	}
+	return campaign
 }
 
 func (c *Campaign) Run() error {
@@ -94,6 +100,52 @@ func (c *Campaign) runRepetition(
 	missionID string,
 	timeout time.Duration,
 ) error {
+
+	if c.Outcomes != nil {
+		outcomeCh, cancel := c.Outcomes.Watch(missionID)
+		defer cancel()
+		defer c.Outcomes.Forget(missionID)
+
+		scenario, err := c.Runner.RunOnce(missionID)
+		if err != nil {
+			return err
+		}
+		if scenario == nil {
+			return fmt.Errorf(
+				"mission %s: scenario generator returned no scenario",
+				missionID,
+			)
+		}
+
+		fmt.Println("Scenario:", scenario.Name)
+
+		timer := time.NewTimer(timeout)
+		defer timer.Stop()
+
+		select {
+		case outcome, ok := <-outcomeCh:
+			if !ok {
+				return fmt.Errorf(
+					"mission %s: terminal outcome watcher closed unexpectedly",
+					missionID,
+				)
+			}
+			fmt.Println(
+				"Experiment finished:",
+				missionID,
+				outcome.Type,
+			)
+			return nil
+
+		case <-timer.C:
+			return fmt.Errorf(
+				"mission %s timed out after %s waiting for a terminal outcome",
+				missionID,
+				timeout,
+			)
+		}
+	}
+
 	subscription := c.Bus.SubscribeWithCancel()
 	defer subscription.UnsubscribeAndWait()
 
