@@ -6,4 +6,5 @@ type CampaignConfig struct {
 	RandomScenarios bool
 	Scenarios       []string
 	TimeoutSeconds  int
+	Seed            *int64
 }

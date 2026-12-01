@@ -35,7 +35,7 @@ func NewCampaign(
 }
 
 func (c *Campaign) Run() error {
-	if c.Config == nil {
+	if c == nil || c.Config == nil {
 		return fmt.Errorf("campaign configuration is nil")
 	}
 	if c.Runner == nil {
@@ -44,7 +44,6 @@ func (c *Campaign) Run() error {
 	if c.Bus == nil {
 		return fmt.Errorf("campaign event bus is nil")
 	}
-
 	if c.Runner.Bus == nil {
 		return fmt.Errorf("campaign runner event bus is nil")
 	}
@@ -57,6 +56,9 @@ func (c *Campaign) Run() error {
 	if c.Config.TimeoutSeconds < 0 {
 		return fmt.Errorf("campaign timeout_seconds must not be negative")
 	}
+	if c.Config.Repetitions <= 0 {
+		return fmt.Errorf("campaign repetitions must be greater than zero")
+	}
 
 	maxTimeoutSeconds := int64((time.Duration(1<<63 - 1)) / time.Second)
 	if int64(c.Config.TimeoutSeconds) > maxTimeoutSeconds {
@@ -68,10 +70,26 @@ func (c *Campaign) Run() error {
 		timeout = time.Duration(c.Config.TimeoutSeconds) * time.Second
 	}
 
+	if c.Config.Seed != nil {
+		c.Runner.Generator.SetSeed(*c.Config.Seed)
+	}
+
+	if len(c.Config.Scenarios) > 0 {
+		for _, id := range c.Config.Scenarios {
+			if id == "" {
+				return fmt.Errorf("campaign scenario IDs must not be empty")
+			}
+		}
+	}
+
 	fmt.Println("===== CAMPAIGN STARTED =====")
 	fmt.Println("Campaign:", c.Config.Name)
 	fmt.Println("Repetitions:", c.Config.Repetitions)
 	fmt.Println("Terminal-event timeout:", timeout)
+
+	if c.Config.Seed != nil {
+		fmt.Println("Scenario-selection seed:", *c.Config.Seed)
+	}
 
 	for i := 1; i <= c.Config.Repetitions; i++ {
 		missionID := fmt.Sprintf("EXP-%03d", i)
@@ -83,7 +101,7 @@ func (c *Campaign) Run() error {
 			missionID,
 		)
 
-		if err := c.runRepetition(missionID, timeout); err != nil {
+		if err := c.runRepetitionAt(missionID, timeout, i); err != nil {
 			return fmt.Errorf(
 				"campaign %q stopped: %w",
 				c.Config.Name,
@@ -96,17 +114,45 @@ func (c *Campaign) Run() error {
 	return nil
 }
 
+// runRepetition retains the existing test and caller interface.
 func (c *Campaign) runRepetition(
 	missionID string,
 	timeout time.Duration,
 ) error {
+	return c.runRepetitionAt(missionID, timeout, 1)
+}
+
+func (c *Campaign) runRepetitionAt(
+	missionID string,
+	timeout time.Duration,
+	repetition int,
+) error {
+	launch := func() (*simulation.Scenario, error) {
+		if len(c.Config.Scenarios) == 0 {
+			return c.Runner.RunOnce(missionID)
+		}
+
+		var scenarioID string
+		if c.Config.RandomScenarios {
+			selected, err := c.Runner.Generator.RandomScenarioID(c.Config.Scenarios)
+			if err != nil {
+				return nil, err
+			}
+			scenarioID = selected
+		} else {
+			index := (repetition - 1) % len(c.Config.Scenarios)
+			scenarioID = c.Config.Scenarios[index]
+		}
+
+		return c.Runner.RunScenario(missionID, scenarioID)
+	}
 
 	if c.Outcomes != nil {
 		outcomeCh, cancel := c.Outcomes.Watch(missionID)
 		defer cancel()
 		defer c.Outcomes.Forget(missionID)
 
-		scenario, err := c.Runner.RunOnce(missionID)
+		scenario, err := launch()
 		if err != nil {
 			return err
 		}
@@ -130,12 +176,7 @@ func (c *Campaign) runRepetition(
 					missionID,
 				)
 			}
-			fmt.Println(
-				"Experiment finished:",
-				missionID,
-				outcome.Type,
-			)
-			return nil
+			return evaluateOutcome(missionID, outcome)
 
 		case <-timer.C:
 			return fmt.Errorf(
@@ -149,7 +190,7 @@ func (c *Campaign) runRepetition(
 	subscription := c.Bus.SubscribeWithCancel()
 	defer subscription.UnsubscribeAndWait()
 
-	scenario, err := c.Runner.RunOnce(missionID)
+	scenario, err := launch()
 	if err != nil {
 		return err
 	}
@@ -167,22 +208,28 @@ func (c *Campaign) runRepetition(
 
 	for {
 		select {
-		case event := <-subscription.C():
+		case event, ok := <-subscription.C():
+			if !ok {
+				return fmt.Errorf(
+					"mission %s: event subscription closed unexpectedly",
+					missionID,
+				)
+			}
 			if event.MissionID != missionID {
 				continue
 			}
 
-			if event.Type != events.ReorganizationCompleted &&
-				event.Type != events.ReorganizationRejected {
-				continue
-			}
+			switch event.Type {
+			case events.ReorganizationCompleted:
+				fmt.Println("Experiment completed:", missionID)
+				return nil
 
-			fmt.Println(
-				"Experiment finished:",
-				missionID,
-				event.Type,
-			)
-			return nil
+			case events.ReorganizationRejected:
+				return fmt.Errorf(
+					"mission %s: reorganization rejected",
+					missionID,
+				)
+			}
 
 		case <-timer.C:
 			return fmt.Errorf(
@@ -191,5 +238,36 @@ func (c *Campaign) runRepetition(
 				timeout,
 			)
 		}
+	}
+}
+
+func evaluateOutcome(
+	missionID string,
+	outcome events.TerminalOutcome,
+) error {
+	switch outcome.Type {
+	case events.ReorganizationCompleted:
+		fmt.Println("Experiment completed:", missionID)
+		return nil
+
+	case events.ReorganizationRejected:
+		if outcome.Reason != "" {
+			return fmt.Errorf(
+				"mission %s: reorganization rejected: %s",
+				missionID,
+				outcome.Reason,
+			)
+		}
+		return fmt.Errorf(
+			"mission %s: reorganization rejected",
+			missionID,
+		)
+
+	default:
+		return fmt.Errorf(
+			"mission %s: unexpected terminal outcome %q",
+			missionID,
+			outcome.Type,
+		)
 	}
 }

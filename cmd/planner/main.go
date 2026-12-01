@@ -9,13 +9,21 @@ import (
 	"github.com/hosny/CDHMAS/internal/llm"
 	"github.com/hosny/CDHMAS/internal/metrics"
 	"github.com/hosny/CDHMAS/internal/simulation"
-	"github.com/hosny/CDHMAS/internal/validator" // definitely still needed
+	"github.com/hosny/CDHMAS/internal/validator"
 	"log"
+	"os"
 )
 
 const MaxProposalRetries = 3
 
 func main() {
+	if err := run(); err != nil {
+		log.Printf("Planner failed: %v", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
 
 	infra,
 		forwarder := BuildInfrastructure()
@@ -51,7 +59,7 @@ func main() {
 	)
 
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	client := llm.NewOllamaClient(
@@ -82,7 +90,7 @@ func main() {
 		)
 
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	//////////////////////////////////////////////////////
 	currentMission := CreateMissionAndApprove(
@@ -93,7 +101,7 @@ func main() {
 	)
 
 	if currentMission == nil {
-		log.Fatal("Mission creation aborted: blockchain governance rejected organization")
+		return fmt.Errorf("mission creation aborted: blockchain governance rejected organization")
 	}
 
 	fmt.Println(
@@ -137,33 +145,20 @@ func main() {
 	)
 
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
-	eventBus.Publish(
+	if err := eventBus.Publish(
 		events.NewEvent(
 			events.HierarchyCreated,
 			currentMission.ID,
 			"Planner",
 			hier,
 		),
-	)
+	); err != nil {
+		return fmt.Errorf("publish initial hierarchy: %w", err)
+	}
 	//////////////////////////////////////////////////////////////
-	subscriber := SetupReorganization(
-		client,
-		experimentCfg.Campaign,
-		experimentCfg.TREEnabled,
-		hier,
-		domainRegistry,
-		agentRegistry,
-		policies,
-		policyEngine,
-		blockchainGovernance,
-		eventBus,
-		outcomes,
-		currentMission.ID,
-	)
-	defer subscriber.Stop()
 	////////////////////////////////////////////////////////////////
 
 	//////////////////////////
@@ -181,7 +176,7 @@ func main() {
 		proposal,
 	)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	fmt.Println("✓ Organization consistency validated")
@@ -196,7 +191,7 @@ func main() {
 		currentMission.ID,
 	)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	defer runtimeManager.Stop()
 
@@ -210,7 +205,7 @@ func main() {
 		)
 
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	generator :=
@@ -236,7 +231,7 @@ func main() {
 		)
 
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	campaign :=
@@ -247,9 +242,24 @@ func main() {
 			outcomes,
 		)
 
+	subscriber := SetupReorganization(
+		client,
+		experimentCfg.Campaign,
+		experimentCfg.TREEnabled,
+		hier,
+		domainRegistry,
+		agentRegistry,
+		policies,
+		policyEngine,
+		blockchainGovernance,
+		eventBus,
+		outcomes,
+		currentMission.ID,
+	)
+	defer subscriber.Stop()
+
 	if err := campaign.Run(); err != nil {
-		log.Printf("Campaign failed: %v", err)
-		return
+		return fmt.Errorf("run campaign: %w", err)
 	}
 	//////////////////////////////////////
 
@@ -267,7 +277,7 @@ func main() {
 		agentRegistry,
 	)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	fmt.Println("✓ Updated hierarchy validated")
@@ -322,10 +332,7 @@ func main() {
 
 	}
 
-	forwarder.Stop()
-
-	fmt.Println("Forwarder stopped after draining accepted events")
-
 	blockchainGovernance.PrintAudit()
 
+	return nil
 }

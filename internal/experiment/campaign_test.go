@@ -64,17 +64,25 @@ func TestCampaignAcceptsOnlyMatchingTerminalEvent(t *testing.T) {
 						"test",
 						nil,
 					))
-
 					return
 				}
 			}()
 
 			err := campaign.runRepetition("EXP-001", time.Second)
-			if err != nil {
-				t.Fatalf("runRepetition returned unexpected error: %v", err)
-			}
-
 			<-observerDone
+
+			if terminalType == events.ReorganizationCompleted {
+				if err != nil {
+					t.Fatalf("completion returned unexpected error: %v", err)
+				}
+			} else {
+				if err == nil {
+					t.Fatal("expected rejection to return an error")
+				}
+				if !strings.Contains(err.Error(), "reorganization rejected") {
+					t.Fatalf("unexpected rejection error: %v", err)
+				}
+			}
 		})
 	}
 }
@@ -393,5 +401,50 @@ func TestCampaignDetectsOutcomeDespiteEventBusQueueOverflow(t *testing.T) {
 
 	if err := <-observerDone; err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestCampaignRegistryRejectsRejectedOutcome(t *testing.T) {
+	bus := events.NewBus()
+	observer := bus.SubscribeWithCancel()
+	defer observer.UnsubscribeAndWait()
+
+	outcomes := events.NewOutcomeRegistry()
+	campaign := newTestCampaign(bus, []simulation.Scenario{
+		{Name: "test-scenario"},
+	})
+	campaign.Outcomes = outcomes
+
+	observerDone := make(chan struct{})
+
+	go func() {
+		defer close(observerDone)
+
+		for event := range observer.C() {
+			if event.Type != events.SituationCreated ||
+				event.MissionID != "EXP-REGISTRY-REJECTED" {
+				continue
+			}
+
+			_ = outcomes.Record(events.TerminalOutcome{
+				MissionID: event.MissionID,
+				Type:      events.ReorganizationRejected,
+				Reason:    "test rejection",
+			})
+			return
+		}
+	}()
+
+	err := campaign.runRepetition("EXP-REGISTRY-REJECTED", time.Second)
+	<-observerDone
+
+	if err == nil {
+		t.Fatal("expected registry rejection to return an error")
+	}
+	if !strings.Contains(err.Error(), "reorganization rejected") {
+		t.Fatalf("unexpected rejection error: %v", err)
+	}
+	if !strings.Contains(err.Error(), "test rejection") {
+		t.Fatalf("rejection reason missing from error: %v", err)
 	}
 }

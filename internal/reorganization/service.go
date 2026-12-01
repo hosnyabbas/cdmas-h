@@ -185,7 +185,6 @@ func (s *Service) HandleSituationUpdate(event events.Event) error {
 		event.Type,
 	)
 
-	s.MissionID = event.MissionID
 	prompt := BuildPrompt(
 		s.DomainRegistry.IDs(),
 		s.AgentRegistry.Roles(),
@@ -406,7 +405,7 @@ func (s *Service) HandleSituationUpdate(event events.Event) error {
 	decision, err :=
 		s.Governance.ApproveReorganization(
 			blockchain.GovernanceRequest{
-				MissionID: s.MissionID,
+				MissionID: event.MissionID,
 				Action:    "DynamicReorganization",
 				Proposal:  *intent,
 			},
@@ -500,7 +499,7 @@ func (s *Service) HandleSituationUpdate(event events.Event) error {
 		s.AgentRegistry,
 		s.Policies,
 		s.EventBus,
-		s.MissionID,
+		event.MissionID,
 	)
 
 	if err != nil {

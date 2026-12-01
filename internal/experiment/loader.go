@@ -2,9 +2,10 @@ package experiment
 
 import (
 	"fmt"
-	"gopkg.in/yaml.v3"
 	"os"
 	"time"
+
+	"gopkg.in/yaml.v3"
 )
 
 type campaignFile struct {
@@ -14,6 +15,7 @@ type campaignFile struct {
 		RandomScenarios bool     `yaml:"random_scenarios"`
 		Scenarios       []string `yaml:"scenarios"`
 		TimeoutSeconds  int      `yaml:"timeout_seconds"`
+		Seed            *int64   `yaml:"seed"`
 	} `yaml:"campaign"`
 }
 
@@ -49,5 +51,6 @@ func LoadCampaign(path string) (*CampaignConfig, error) {
 		RandomScenarios: file.Campaign.RandomScenarios,
 		Scenarios:       file.Campaign.Scenarios,
 		TimeoutSeconds:  file.Campaign.TimeoutSeconds,
+		Seed:            file.Campaign.Seed,
 	}, nil
 }
