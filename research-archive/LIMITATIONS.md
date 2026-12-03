@@ -75,3 +75,7 @@ The campaign label should therefore not be interpreted as evidence that validati
 ## Blockchain transaction coverage
 
 The inspected final records contain transaction identifiers and nonzero blockchain latency in 13 of 30 LLM-only records and 25 of 30 LLM+TRE records. The remaining records have empty transaction identifiers and zero blockchain latency. These counts describe recorded transaction coverage, not independently verified ledger commitment. Corresponding Fabric execution or ledger evidence would be required to establish successful commitment.
+
+## 13. Security considerations
+
+CDMAS-H is provided as a research archive for academic study and reproducibility. It is not intended for production deployment or use in security-sensitive environments. The archived implementation uses Go and third-party dependencies for which known vulnerability advisories have been reported. Dependency versions are retained to preserve the documented research environment. Users intending to adapt or deploy the software should independently review the advisories and update the relevant toolchain and dependencies before deployment.
