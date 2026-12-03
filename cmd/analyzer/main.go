@@ -4,7 +4,7 @@ import (
 	"flag"
 	"fmt"
 
-	"github.com/hosny/CDHMAS/internal/metrics"
+	"github.com/hosnyabbas/cdmas-h/internal/metrics"
 )
 
 func main() {

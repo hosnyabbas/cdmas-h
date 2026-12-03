@@ -3,7 +3,7 @@ package hierarchy
 import (
 	"testing"
 
-	"github.com/hosny/CDHMAS/internal/events"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
 )
 
 func TestDomainDeactivationEvent(t *testing.T) {

@@ -1,12 +1,12 @@
 package main
 
 import (
-	"github.com/hosny/CDHMAS/internal/blockchain"
-	"github.com/hosny/CDHMAS/internal/events"
-	"github.com/hosny/CDHMAS/internal/events/client"
-	"github.com/hosny/CDHMAS/internal/gateway"
-	"github.com/hosny/CDHMAS/internal/mission"
-	"github.com/hosny/CDHMAS/internal/runtime"
+	"github.com/hosnyabbas/cdmas-h/internal/blockchain"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
+	"github.com/hosnyabbas/cdmas-h/internal/events/client"
+	"github.com/hosnyabbas/cdmas-h/internal/gateway"
+	"github.com/hosnyabbas/cdmas-h/internal/mission"
+	"github.com/hosnyabbas/cdmas-h/internal/runtime"
 )
 
 type Infrastructure struct {

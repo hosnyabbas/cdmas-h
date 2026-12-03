@@ -1,6 +1,6 @@
 package hierarchy
 
-import "github.com/hosny/CDHMAS/internal/config"
+import "github.com/hosnyabbas/cdmas-h/internal/config"
 
 type AgentNode struct {
 	config.Agent

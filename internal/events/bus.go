@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/hosny/CDHMAS/internal/logger"
+	"github.com/hosnyabbas/cdmas-h/internal/logger"
 )
 
 const subscriberQueueCapacity = 200

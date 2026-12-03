@@ -3,7 +3,7 @@ package llm_test
 import (
 	"testing"
 
-	"github.com/hosny/CDHMAS/internal/llm"
+	"github.com/hosnyabbas/cdmas-h/internal/llm"
 )
 
 func TestParseOrganizationProposal(t *testing.T) {

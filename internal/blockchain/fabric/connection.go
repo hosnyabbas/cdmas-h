@@ -13,7 +13,7 @@ import (
 	"os"
 	"path/filepath"
 
-	cdconfig "github.com/hosny/CDHMAS/internal/config"
+	cdconfig "github.com/hosnyabbas/cdmas-h/internal/config"
 )
 
 func Connect(

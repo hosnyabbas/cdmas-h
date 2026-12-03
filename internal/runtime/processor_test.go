@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hosny/CDHMAS/internal/events"
-	"github.com/hosny/CDHMAS/internal/runtime"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
+	"github.com/hosnyabbas/cdmas-h/internal/runtime"
 )
 
 func explosionEvent(id string) events.Event {

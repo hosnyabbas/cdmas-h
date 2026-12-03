@@ -3,8 +3,8 @@ package validator
 import (
 	"fmt"
 
-	"github.com/hosny/CDHMAS/internal/config"
-	"github.com/hosny/CDHMAS/internal/hierarchy"
+	"github.com/hosnyabbas/cdmas-h/internal/config"
+	"github.com/hosnyabbas/cdmas-h/internal/hierarchy"
 )
 
 func ValidateHierarchy(

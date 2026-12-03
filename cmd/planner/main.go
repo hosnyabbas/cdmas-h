@@ -2,14 +2,14 @@ package main
 
 import (
 	"fmt"
-	"github.com/hosny/CDHMAS/internal/config"
-	"github.com/hosny/CDHMAS/internal/events"
-	"github.com/hosny/CDHMAS/internal/experiment"
-	"github.com/hosny/CDHMAS/internal/hierarchy"
-	"github.com/hosny/CDHMAS/internal/llm"
-	"github.com/hosny/CDHMAS/internal/metrics"
-	"github.com/hosny/CDHMAS/internal/simulation"
-	"github.com/hosny/CDHMAS/internal/validator"
+	"github.com/hosnyabbas/cdmas-h/internal/config"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
+	"github.com/hosnyabbas/cdmas-h/internal/experiment"
+	"github.com/hosnyabbas/cdmas-h/internal/hierarchy"
+	"github.com/hosnyabbas/cdmas-h/internal/llm"
+	"github.com/hosnyabbas/cdmas-h/internal/metrics"
+	"github.com/hosnyabbas/cdmas-h/internal/simulation"
+	"github.com/hosnyabbas/cdmas-h/internal/validator"
 	"log"
 	"os"
 )

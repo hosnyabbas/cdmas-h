@@ -2,10 +2,10 @@ package hierarchy
 
 import (
 	"fmt"
-	"github.com/hosny/CDHMAS/internal/config"
-	"github.com/hosny/CDHMAS/internal/events"
-	"github.com/hosny/CDHMAS/internal/llm"
-	"github.com/hosny/CDHMAS/internal/policy"
+	"github.com/hosnyabbas/cdmas-h/internal/config"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
+	"github.com/hosnyabbas/cdmas-h/internal/llm"
+	"github.com/hosnyabbas/cdmas-h/internal/policy"
 )
 
 // ReorganizationError identifies whether a failed operation committed

@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/hosny/CDHMAS/internal/simulation"
+	"github.com/hosnyabbas/cdmas-h/internal/simulation"
 )
 
 func main() {

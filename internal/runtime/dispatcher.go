@@ -5,7 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
-	agentpkg "github.com/hosny/CDHMAS/internal/agent"
+	agentpkg "github.com/hosnyabbas/cdmas-h/internal/agent"
 )
 
 type MailboxAgent interface {

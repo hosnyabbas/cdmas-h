@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hosny/CDHMAS/internal/events"
-	"github.com/hosny/CDHMAS/internal/events/client"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
+	"github.com/hosnyabbas/cdmas-h/internal/events/client"
 )
 
 func newForwarderTestEvent(id string) events.Event {

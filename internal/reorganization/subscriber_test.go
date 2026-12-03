@@ -2,7 +2,7 @@ package reorganization
 
 import (
 	"fmt"
-	"github.com/hosny/CDHMAS/internal/events"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
 	"sync/atomic"
 	"testing"
 	"time"

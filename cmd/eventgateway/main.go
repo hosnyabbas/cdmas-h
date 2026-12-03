@@ -3,7 +3,7 @@ package main
 import (
 	"log"
 
-	"github.com/hosny/CDHMAS/internal/gateway"
+	"github.com/hosnyabbas/cdmas-h/internal/gateway"
 )
 
 func main() {

@@ -3,7 +3,7 @@ package policy
 import (
 	"testing"
 
-	"github.com/hosny/CDHMAS/internal/llm"
+	"github.com/hosnyabbas/cdmas-h/internal/llm"
 )
 
 func TestCoordinatorPolicy(t *testing.T) {

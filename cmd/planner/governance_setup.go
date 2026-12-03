@@ -3,9 +3,9 @@ package main
 import (
 	"fmt"
 
-	"github.com/hosny/CDHMAS/internal/blockchain"
-	"github.com/hosny/CDHMAS/internal/blockchain/fabric"
-	"github.com/hosny/CDHMAS/internal/config"
+	"github.com/hosnyabbas/cdmas-h/internal/blockchain"
+	"github.com/hosnyabbas/cdmas-h/internal/blockchain/fabric"
+	"github.com/hosnyabbas/cdmas-h/internal/config"
 )
 
 func BuildGovernance() blockchain.Governance {

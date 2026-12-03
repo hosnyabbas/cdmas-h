@@ -1,7 +1,7 @@
 package blockchain
 
 import (
-	"github.com/hosny/CDHMAS/internal/llm"
+	"github.com/hosnyabbas/cdmas-h/internal/llm"
 )
 
 type Governance interface {

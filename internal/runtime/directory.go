@@ -1,7 +1,7 @@
 package runtime
 
 import (
-	"github.com/hosny/CDHMAS/internal/agent"
+	"github.com/hosnyabbas/cdmas-h/internal/agent"
 )
 
 type Directory struct {

@@ -3,7 +3,7 @@ package reorganization
 import (
 	"strings"
 
-	"github.com/hosny/CDHMAS/internal/validator"
+	"github.com/hosnyabbas/cdmas-h/internal/validator"
 )
 
 type FeedbackGenerator interface {

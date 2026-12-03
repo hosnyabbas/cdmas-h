@@ -6,10 +6,10 @@ import (
 
 	"github.com/google/uuid"
 
-	agentpkg "github.com/hosny/CDHMAS/internal/agent"
-	"github.com/hosny/CDHMAS/internal/events"
-	"github.com/hosny/CDHMAS/internal/execution"
-	"github.com/hosny/CDHMAS/internal/hierarchy"
+	agentpkg "github.com/hosnyabbas/cdmas-h/internal/agent"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
+	"github.com/hosnyabbas/cdmas-h/internal/execution"
+	"github.com/hosnyabbas/cdmas-h/internal/hierarchy"
 )
 
 type Manager struct {

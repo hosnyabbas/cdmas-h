@@ -7,7 +7,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"github.com/hosny/CDHMAS/internal/events"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
 )
 
 var upgrader = websocket.Upgrader{

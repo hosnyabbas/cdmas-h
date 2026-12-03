@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hosny/CDHMAS/internal/llm"
-	"github.com/hosny/CDHMAS/internal/situation"
+	"github.com/hosnyabbas/cdmas-h/internal/llm"
+	"github.com/hosnyabbas/cdmas-h/internal/situation"
 )
 
 func TestBuildSituationPrompt(t *testing.T) {

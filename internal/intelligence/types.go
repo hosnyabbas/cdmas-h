@@ -1,6 +1,6 @@
 package intelligence
 
-import "github.com/hosny/CDHMAS/internal/events"
+import "github.com/hosnyabbas/cdmas-h/internal/events"
 
 // AssessmentAction defines the outcome of event assessment.
 type AssessmentAction int

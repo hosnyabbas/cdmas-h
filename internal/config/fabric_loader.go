@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"strings"
 
 	"gopkg.in/yaml.v3"
 )
@@ -21,6 +22,10 @@ func LoadFabricConfig(path string) (*FabricConfig, error) {
 
 	if err := yaml.Unmarshal(data, &wrapper); err != nil {
 		return nil, err
+	}
+
+	if root := strings.TrimSpace(os.Getenv("CDMAS_H_FABRIC_CRYPTO_PATH")); root != "" {
+		wrapper.Fabric.CryptoPath = root
 	}
 
 	return &wrapper.Fabric, nil

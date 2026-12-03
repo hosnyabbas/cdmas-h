@@ -1,8 +1,8 @@
 package main
 
 import (
-	"github.com/hosny/CDHMAS/internal/hierarchy"
-	"github.com/hosny/CDHMAS/internal/runtime"
+	"github.com/hosnyabbas/cdmas-h/internal/hierarchy"
+	"github.com/hosnyabbas/cdmas-h/internal/runtime"
 )
 
 func BuildPlannerRuntime(

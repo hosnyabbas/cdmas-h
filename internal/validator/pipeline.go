@@ -1,8 +1,8 @@
 package validator
 
 import (
-	"github.com/hosny/CDHMAS/internal/config"
-	"github.com/hosny/CDHMAS/internal/llm"
+	"github.com/hosnyabbas/cdmas-h/internal/config"
+	"github.com/hosnyabbas/cdmas-h/internal/llm"
 )
 
 // ProposalProcessingResult represents the result

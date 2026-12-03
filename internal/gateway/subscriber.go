@@ -1,6 +1,6 @@
 package gateway
 
-import "github.com/hosny/CDHMAS/internal/events"
+import "github.com/hosnyabbas/cdmas-h/internal/events"
 
 type Subscriber struct {
 	ID string

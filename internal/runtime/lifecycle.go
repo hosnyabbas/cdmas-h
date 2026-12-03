@@ -1,8 +1,8 @@
 package runtime
 
 import (
-	agentpkg "github.com/hosny/CDHMAS/internal/agent"
-	"github.com/hosny/CDHMAS/internal/events"
+	agentpkg "github.com/hosnyabbas/cdmas-h/internal/agent"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
 )
 
 func (a *Agent) ChangeState(

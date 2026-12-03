@@ -3,7 +3,7 @@ package validator
 import (
 	"strings"
 
-	"github.com/hosny/CDHMAS/internal/llm"
+	"github.com/hosnyabbas/cdmas-h/internal/llm"
 )
 
 func RepairProposal(p *llm.OrganizationProposal) []string {

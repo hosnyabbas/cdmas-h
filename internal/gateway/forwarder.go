@@ -4,8 +4,8 @@ import (
 	"log"
 	"sync"
 
-	"github.com/hosny/CDHMAS/internal/events"
-	"github.com/hosny/CDHMAS/internal/events/client"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
+	"github.com/hosnyabbas/cdmas-h/internal/events/client"
 )
 
 type Forwarder struct {

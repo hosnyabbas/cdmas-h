@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/hosny/CDHMAS/internal/config"
+	"github.com/hosnyabbas/cdmas-h/internal/config"
 )
 
 func ValidateAgents(

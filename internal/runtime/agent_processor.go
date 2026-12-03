@@ -1,9 +1,9 @@
 package runtime
 
 import (
-	agentpkg "github.com/hosny/CDHMAS/internal/agent"
-	"github.com/hosny/CDHMAS/internal/events"
-	"github.com/hosny/CDHMAS/internal/execution"
+	agentpkg "github.com/hosnyabbas/cdmas-h/internal/agent"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
+	"github.com/hosnyabbas/cdmas-h/internal/execution"
 )
 
 type AgentProcessor struct {

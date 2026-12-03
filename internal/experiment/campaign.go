@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/hosny/CDHMAS/internal/events"
-	"github.com/hosny/CDHMAS/internal/simulation"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
+	"github.com/hosnyabbas/cdmas-h/internal/simulation"
 )
 
 const DefaultCampaignTimeout = 10 * time.Minute

@@ -2,10 +2,10 @@ package main
 
 import (
 	"fmt"
-	"github.com/hosny/CDHMAS/internal/blockchain"
-	"github.com/hosny/CDHMAS/internal/events"
-	"github.com/hosny/CDHMAS/internal/llm"
-	"github.com/hosny/CDHMAS/internal/mission"
+	"github.com/hosnyabbas/cdmas-h/internal/blockchain"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
+	"github.com/hosnyabbas/cdmas-h/internal/llm"
+	"github.com/hosnyabbas/cdmas-h/internal/mission"
 	"time"
 )
 

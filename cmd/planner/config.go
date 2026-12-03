@@ -3,10 +3,10 @@ package main
 import (
 	"log"
 
-	"github.com/hosny/CDHMAS/internal/config"
-	"github.com/hosny/CDHMAS/internal/policy"
-	"github.com/hosny/CDHMAS/internal/simulation"
-	"github.com/hosny/CDHMAS/internal/validator"
+	"github.com/hosnyabbas/cdmas-h/internal/config"
+	"github.com/hosnyabbas/cdmas-h/internal/policy"
+	"github.com/hosnyabbas/cdmas-h/internal/simulation"
+	"github.com/hosnyabbas/cdmas-h/internal/validator"
 )
 
 type PlannerConfig struct {

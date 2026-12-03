@@ -3,8 +3,8 @@ package runtime
 import (
 	"time"
 
-	"github.com/hosny/CDHMAS/internal/events"
-	"github.com/hosny/CDHMAS/internal/situation"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
+	"github.com/hosnyabbas/cdmas-h/internal/situation"
 )
 
 type Coordinator struct {

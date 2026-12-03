@@ -4,12 +4,12 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/hosny/CDHMAS/internal/config"
+	"github.com/hosnyabbas/cdmas-h/internal/config"
 
-	"github.com/hosny/CDHMAS/internal/hierarchy"
-	"github.com/hosny/CDHMAS/internal/llm"
-	"github.com/hosny/CDHMAS/internal/situation"
-	"github.com/hosny/CDHMAS/internal/validator"
+	"github.com/hosnyabbas/cdmas-h/internal/hierarchy"
+	"github.com/hosnyabbas/cdmas-h/internal/llm"
+	"github.com/hosnyabbas/cdmas-h/internal/situation"
+	"github.com/hosnyabbas/cdmas-h/internal/validator"
 )
 
 type OrganizationService struct {

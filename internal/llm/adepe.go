@@ -3,7 +3,7 @@ package llm
 import (
 	"strings"
 
-	"github.com/hosny/CDHMAS/internal/situation"
+	"github.com/hosnyabbas/cdmas-h/internal/situation"
 )
 
 func BuildSituationPrompt(

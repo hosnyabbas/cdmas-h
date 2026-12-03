@@ -1,9 +1,9 @@
 package runtime
 
 import (
-	"github.com/hosny/CDHMAS/internal/events"
-	"github.com/hosny/CDHMAS/internal/intelligence"
-	"github.com/hosny/CDHMAS/internal/situation"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
+	"github.com/hosnyabbas/cdmas-h/internal/intelligence"
+	"github.com/hosnyabbas/cdmas-h/internal/situation"
 )
 
 type Runtime struct {

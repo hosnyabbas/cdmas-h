@@ -3,7 +3,7 @@ package blockchain
 import (
     "time"
 
-    "github.com/hosny/CDHMAS/internal/llm"
+    "github.com/hosnyabbas/cdmas-h/internal/llm"
 )
 
 type OrganizationContract struct {

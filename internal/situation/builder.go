@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/hosny/CDHMAS/internal/events"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
 )
 
 type Builder struct{}

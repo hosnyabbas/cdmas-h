@@ -3,10 +3,10 @@ package runtime_test
 import (
 	"testing"
 
-	agentpkg "github.com/hosny/CDHMAS/internal/agent"
-	"github.com/hosny/CDHMAS/internal/events"
-	"github.com/hosny/CDHMAS/internal/execution"
-	"github.com/hosny/CDHMAS/internal/runtime"
+	agentpkg "github.com/hosnyabbas/cdmas-h/internal/agent"
+	"github.com/hosnyabbas/cdmas-h/internal/events"
+	"github.com/hosnyabbas/cdmas-h/internal/execution"
+	"github.com/hosnyabbas/cdmas-h/internal/runtime"
 )
 
 func TestAgentExecution(t *testing.T) {

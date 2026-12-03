@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the associated CDMAS-H research publication."
+title: "CDMAS-H: An LLM-Assisted Framework for Dynamic Organization of Cross-Domain Hierarchical Multi-Agent Systems"
+authors:
+  - family-names: Abbas
+    given-names: Hosny
+repository-code: "https://github.com/hosnyabbas/cdmas-h"
+license: MIT
+type: software

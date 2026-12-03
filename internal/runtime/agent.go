@@ -1,6 +1,6 @@
 package runtime
 
-import "github.com/hosny/CDHMAS/internal/agent"
+import "github.com/hosnyabbas/cdmas-h/internal/agent"
 
 type Agent struct {
 	*agent.BaseAgent
