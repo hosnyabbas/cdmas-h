@@ -65,3 +65,13 @@ The `v1.0.0` tag points to commit `118be7ad1e97054263435d6678499d0a328f554e`. Th
 ## 12. Operational suitability
 
 The README characterizes CDMAS-H as a research implementation. The archive does not establish production readiness or suitability for safety-critical deployment.
+
+## Final LLM-only dataset provenance
+
+The retained final LLM-only dataset cannot be conclusively associated with its exact execution-time configuration and command. Source inspection establishes a no-repair execution path, and a separate archived dataset is consistent with that path, but the exact provenance of the retained final dataset remains unresolved.
+
+The campaign label should therefore not be interpreted as evidence that validation, policy checks, blockchain governance, and hierarchy application were disabled.
+
+## Blockchain transaction coverage
+
+The inspected final records contain transaction identifiers and nonzero blockchain latency in 13 of 30 LLM-only records and 25 of 30 LLM+TRE records. The remaining records have empty transaction identifiers and zero blockchain latency. These counts describe recorded transaction coverage, not independently verified ledger commitment. Corresponding Fabric execution or ledger evidence would be required to establish successful commitment.

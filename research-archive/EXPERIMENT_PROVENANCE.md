@@ -42,6 +42,24 @@ The campaign YAML files specify 30 repetitions and `random_scenarios: false`, bu
 
 The CSV export should be reconciled with the paper's metric definitions and the raw JSON records before submission. In particular, define precisely what constitutes a repair, a repair rate, a first-pass acceptance, and a retry. Do not infer a definition from the metric label alone.
 
+## Interpretation of the no-TRE-repair baseline
+
+The campaign label `LLM-only` is retained to match the original result files. Operationally, this condition disables the TRE intent-repair step; it does not disable all non-LLM processing. Intent validation, policy checks, blockchain-supported governance, and hierarchy application remain part of the reorganization workflow. The condition is therefore more precisely described as an LLM-based reorganization workflow without TRE repair.
+
+Source inspection confirms that the repair operation is controlled by the TRE-enabled setting. A separate archived 30-record TRE-disabled dataset is consistent with this execution path. However, the exact runtime configuration and invocation used to generate the retained final LLM-only dataset were not preserved in the inspected evidence. Its precise execution provenance therefore remains unresolved.
+
+## Interpretation of timing and execution metrics
+
+The reported component latencies should not be assumed to sum to total latency. The inspected implementation records the duration of the final LLM generation attempt separately, whereas total latency covers a broader workflow that can include retries, prompt construction, validation, policy processing, governance, hierarchy application, and completion recording. Component timers may also remain zero when a stage is not reached or does not complete successfully.
+
+Consequently, component latency averages and total latency describe different measurement scopes. In particular, blockchain latency averages that include records without transaction execution should not be interpreted as the average duration of successful blockchain transactions.
+
+The CSV's repair rate represents a different measure from final task success and first-pass acceptance. These metrics should be defined separately in the manuscript and interpreted according to their actual recorded fields.
+
+## Blockchain transaction coverage
+
+The inspected final records contain transaction identifiers and nonzero blockchain latency in 13 of 30 LLM-only records and 25 of 30 LLM+TRE records. The remaining records have empty transaction identifiers and zero blockchain latency. These observations describe transaction-record coverage; they do not independently establish successful ledger commitment or validation for every transaction. Such claims require corresponding Fabric execution or ledger evidence.
+
 ## Configuration association and ambiguity
 
 Inspected configuration contents:
